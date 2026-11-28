@@ -3,6 +3,7 @@ Melzo
 [![Release](https://img.shields.io/github/v/release/prakha194/Melzo)](https://github.com/prakha194/Melzo/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/github/license/prakha194/Melzo)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/prakha194/Melzo?style=social)](https://github.com/prakha194/Melzo/stargazers)
+[![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/Xg8qak4afr)
 
 **A free, open-source music player for Android, Android TV and Wear OS that plays through your own Spotify account.**
 
@@ -172,7 +173,7 @@ Every push to `main` is built by GitHub Actions (`.github/workflows/build-apk.ym
 
 Melzo is free and made in spare time. If you enjoy it, you can [buy me a coffee](https://prakha194.github.io/buy-me-a-coffee/) or [sponsor on GitHub](https://github.com/sponsors/prakha194), also from **About** in the app. Nothing is locked behind a donation.
 
-Bugs and requests: [GitHub issues](https://github.com/prakha194/Melzo/issues).
+Bugs and requests: [GitHub issues](https://github.com/prakha194/Melzo/issues). Chat, help and screenshots: the [Discord server](https://discord.gg/Xg8qak4afr).
 
 ## Credits
 
