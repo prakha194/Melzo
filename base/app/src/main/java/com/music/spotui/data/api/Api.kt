@@ -227,6 +227,31 @@ class Api constructor(
                 rowUid = t.uid.orEmpty(),
             )
         }
+        // No account at all (or only the extensions): a song of another provider has no Spotify id to
+        // look up, so the catalog route below would end in "no source had it" — the extension that can
+        // play it is never asked. Here it is a track of its own, with a stable id of its own, and it
+        // goes to the extensions like any other song.
+        if (com.music.spotui.data.catalog.CatalogRuntime.isCatalogUri(t.uri) &&
+            com.music.spotui.data.preferences.AccountProviderPref.id == app.myspoti.api.account.AccountProviders.NONE
+        ) {
+            val own = stableId("catalog:${t.uri}")
+            return SongsModel(
+                id = own,
+                title = t.name.take(128),
+                album = t.album?.name.orEmpty(),
+                singer = singer,
+                coverUri = cover(t.album?.images.orEmpty()),
+                url = SongPlayer.buildSpotifyPlayQuery(own, t.name, singer),
+                spotifyTrackId = own,
+                explicit = t.explicit,
+                durationMs = t.durationMs.toInt(),
+                albumId = t.album?.uri?.substringAfterLast(':').orEmpty(),
+                addedAt = t.addedAt.orEmpty(),
+                playable = true,
+                artistIds = t.artists.map { it.uri.substringAfterLast(':') },
+                rowUid = t.uid.orEmpty(),
+            )
+        }
         // A song of another provider (a search's, an album's of that provider): no Spotify id, so the actions that
         // need one are off; it plays once found on Spotify (SongPlayer.playSong).
         if (com.music.spotui.data.catalog.CatalogRuntime.isCatalogUri(t.uri)) return SongsModel(
