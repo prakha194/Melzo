@@ -234,15 +234,16 @@ class Api constructor(
         if (com.music.spotui.data.catalog.CatalogRuntime.isCatalogUri(t.uri) &&
             com.music.spotui.data.preferences.AccountProviderPref.id == app.myspoti.api.account.AccountProviders.NONE
         ) {
-            val own = stableId("catalog:${t.uri}")
+            // A stable id of its own: no service gave this song one, and the sources are keyed by it.
+            val key = "cat_" + (t.uri.hashCode() and 0x7fffffff)
             return SongsModel(
-                id = own,
+                id = stableId("catalog:${t.uri}"),
                 title = t.name.take(128),
                 album = t.album?.name.orEmpty(),
                 singer = singer,
                 coverUri = cover(t.album?.images.orEmpty()),
-                url = SongPlayer.buildSpotifyPlayQuery(own, t.name, singer),
-                spotifyTrackId = own,
+                url = SongPlayer.buildSpotifyPlayQuery(key, t.name, singer),
+                spotifyTrackId = key,
                 explicit = t.explicit,
                 durationMs = t.durationMs.toInt(),
                 albumId = t.album?.uri?.substringAfterLast(':').orEmpty(),
