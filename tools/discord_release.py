@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
-"""Announce a GitHub release of Myspoti on Discord (webhook), as one tidy embed.
+"""Announce a Melzo release on Discord (webhook): name, version, date, link. Nothing else.
 
 usage: tools/discord_release.py TAG [--dry-run]
 env:   DISCORD_WEBHOOK_URL (required unless --dry-run), GITHUB_TOKEN (optional, API rate limit),
-       GITHUB_REPOSITORY (default kota-zo/myspoti)
-
-The embed carries the release's notes (its CHANGELOG section, without GitHub's generated
-part), a link to the release page and a direct link to the APK. No third-party packages.
+       GITHUB_REPOSITORY (default prakha194/Melzo)
 """
-import json, os, re, sys, urllib.request
+import json
+import os
+import sys
+import urllib.request
+from datetime import datetime
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "kota-zo/myspoti")
-GREEN = 0x1ED760
-LOGO = f"https://raw.githubusercontent.com/{REPO}/main/docs/brand/myspoti-logo-512.png"
-MAX_DESCRIPTION = 3900  # Discord allows 4096 in an embed description
+REPO = os.environ.get("GITHUB_REPOSITORY", "prakha194/Melzo")
+APP = "Melzo"
 
 
 def github(path):
-    req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/{path}",
-                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "myspoti-release-bot"})
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{REPO}/{path}",
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "melzo-release-bot"},
+    )
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
@@ -26,50 +27,29 @@ def github(path):
         return json.load(r)
 
 
-def clean_notes(body):
-    """The CHANGELOG section only: GitHub's generated "What's Changed" / "Full Changelog" go."""
-    body = (body or "").replace("\r\n", "\n")
-    body = re.split(r"\n(?:## What's Changed|\*\*Full Changelog\*\*|## New Contributors)", body)[0]
-    return body.strip()
-
-
-def shorten(text, url):
-    """Cut on a line boundary when too long, with a link to the full notes."""
-    if len(text) <= MAX_DESCRIPTION:
-        return text
-    cut = text[:MAX_DESCRIPTION].rsplit("\n", 1)[0]
-    return f"{cut}\n\n[Read the full notes]({url})"
+def date_of(iso):
+    """2026-11-29T10:11:12Z -> 29 Nov 2026."""
+    if not iso:
+        return ""
+    try:
+        return datetime.strptime(iso[:10], "%Y-%m-%d").strftime("%d %b %Y")
+    except ValueError:
+        return iso[:10]
 
 
 def payload(release):
     tag = release["tag_name"]
     version = tag.removeprefix("v")
     url = release["html_url"]
-    notes = clean_notes(release.get("body")) or "See the release page for details."
-    # One APK per ABI: the link goes to ARMv8 (most phones; arm64-v8a before 2.4); older releases have a single one.
-    apks = [a for a in release.get("assets", []) if a["name"].endswith(".apk")]
-    apk = next((a for a in apks if a["name"].endswith("-ARMv8.apk")),
-               next((a for a in apks if a["name"].endswith("-arm64-v8a.apk")), apks[0] if apks else None))
-    fields = []
-    if apk:
-        size = apk["size"] / 1_048_576
-        fields.append({"name": "Download", "value": f"[{apk['name']}]({apk['browser_download_url']}) ({size:.1f} MB)", "inline": True})
-    fields.append({"name": "Release", "value": f"[{tag} on GitHub]({url})", "inline": True})
+    when = date_of(release.get("published_at") or release.get("created_at"))
+    lines = [f"**{APP} {version}**"]
+    if when:
+        lines.append(f"Released: {when}")
+    lines.append(f"Download: {url}")
     return {
-        "username": "Myspoti",
-        "avatar_url": LOGO,
-        "content": f"**Myspoti {version}** is out.",
+        "username": APP,
+        "content": "\n".join(lines),
         "allowed_mentions": {"parse": []},
-        "embeds": [{
-            "title": f"Myspoti {version}",
-            "url": url,
-            "description": shorten(notes, url),
-            "color": GREEN,
-            "thumbnail": {"url": LOGO},
-            "fields": fields,
-            "footer": {"text": REPO},
-            "timestamp": release.get("published_at") or release.get("created_at"),
-        }],
     }
 
 
@@ -86,8 +66,12 @@ def main():
     if not hook:
         print("DISCORD_WEBHOOK_URL is not set: nothing posted.")
         return
-    req = urllib.request.Request(hook, data=json.dumps(data).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "User-Agent": "myspoti-release-bot"})
+    req = urllib.request.Request(
+        hook,
+        data=json.dumps(data).encode(),
+        method="POST",
+        headers={"Content-Type": "application/json", "User-Agent": "melzo-release-bot"},
+    )
     with urllib.request.urlopen(req, timeout=20) as r:
         print(f"Posted {release['tag_name']} to Discord ({r.status}).")
 
