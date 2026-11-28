@@ -1791,7 +1791,19 @@ object SongPlayer {
      * it goes to the extension from where it is, its queue after it, as picking the extension in the
      * player does. On the main thread.
      */
+    /**
+     * When the user last skipped by hand. For a moment after it, nothing may take the song back:
+     * an extension answering late, or a mirror of the old song, used to pull the player to the
+     * previous track and leave it stuck there.
+     */
+    @Volatile private var manualSkipAt = 0L
+    private fun justSkipped(): Boolean = System.currentTimeMillis() - manualSkipAt < 8_000L
+
     fun extensionAnsweredLate(trackId: String) {
+        if (justSkipped()) {
+            app.myspoti.host.android.Logbook.log("audio: late answer for $trackId ignored, the user just skipped")
+            return
+        }
         val np = _nowPlaying.value
         if (LocalPlayer.active.value || routing || _activeDevice.value != null || trackIdOf(np.uri) != trackId) return
         if (com.music.spotui.data.DataSaver.active || com.music.spotui.cast.CastPlayback.active) return
@@ -1829,6 +1841,7 @@ object SongPlayer {
      * extensions from where it is, as a resume does.
      */
     fun backThroughExtensions() {
+        if (justSkipped()) return
         if (LocalPlayer.active.value || routing || !com.music.spotui.data.preferences.ConnectMirrorPref.on) return
         if (api.player.state.value?.isPaused != false) return
         _activeDevice.value = null
@@ -1957,6 +1970,7 @@ object SongPlayer {
      * (reported: "Next does not move").
      */
     fun next(by: String = "user") {
+        manualSkipAt = System.currentTimeMillis()
         Log.d(TAG, "next tapped")
         app.myspoti.host.android.Logbook.log("next asked by $by")
         userActed()
@@ -2163,6 +2177,7 @@ object SongPlayer {
     }
 
     fun previous(by: String = "user") {
+        manualSkipAt = System.currentTimeMillis()
         app.myspoti.host.android.Logbook.log("previous asked by $by")
         userActed()
         Haptics.click()
