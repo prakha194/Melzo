@@ -809,7 +809,7 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         }
         if (value.isBlank() || value.length < 20) {
             Logbook.log("spotify login: the pasted cookie is too short to be one (${value.length} chars)")
-            return@main.post
+            return@post
         }
         cookies().apply {
             setCookie("https://open.spotify.com", "sp_dc=$value; Domain=.spotify.com; Path=/; Secure; HttpOnly")
