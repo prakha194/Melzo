@@ -196,7 +196,7 @@
         <a class="btn btn-primary" id="dl-btn" href="https://github.com/prakha194/Melzo/releases/latest/download/Melzo-1.0.12-universal.apk">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19h15"/></svg> Download APK <span id="dl-version">v1.0.12</span>
         </a>
-        <img class="dl-count" src="https://img.shields.io/github/downloads/prakha194/Melzo/total?label=downloads&amp;color=1DB954&amp;style=flat-square" alt="Total downloads of Melzo" style="height:26px;align-self:center;opacity:.9">
+        <span class="dl-count" style="align-self:center;font-size:13px;font-weight:600;color:#1DB954;background:rgba(30,215,96,.12);border:1px solid rgba(30,215,96,.35);padding:5px 11px;border-radius:999px;white-space:nowrap"><span id="dl-total">…</span> downloads</span>
         <a class="btn btn-ghost" href="https://github.com/prakha194/Melzo">View source on GitHub</a>
       </div>
       <div class="donate-row">
@@ -314,7 +314,7 @@
             <span class="pill">Downloads</span>
             <span class="pill">Multilingual search</span>
             <span class="pill">v1.0.6</span>
-            <span class="pill"><img src="https://img.shields.io/github/downloads/prakha194/Melzo-Extension/total?label=downloads&amp;color=1DB954&amp;style=flat" alt="Extension downloads" style="height:14px;vertical-align:-2px"></span>
+            <span class="pill"><span id="ext-dl">…</span> downloads</span>
           </div>
           <a class="btn btn-ghost" href="extensions.html">How to install the extension</a>
         </div>
@@ -411,6 +411,7 @@
   </div>
 </footer>
 
+<script src="js/downloads.js?v=1" defer></script>
 <script src="js/main.js?v=4" defer></script>
 </body>
 </html>
