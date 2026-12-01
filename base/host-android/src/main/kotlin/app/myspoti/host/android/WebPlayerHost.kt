@@ -759,12 +759,12 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                 if (LoginLoad.isSpotifyAccounts(url) && !LoginLoad.isLoginUrl(url)) {
                     say("signed in: the accounts page was reached")
                     // The session the sign-in earned, moved to the store the player reads.
-                    val earned = runCatching { jar.getCookie(ORIGIN) }.getOrNull().orEmpty()
+                    val earned = runCatching { jar.getCookie("https://open.spotify.com") }.getOrNull().orEmpty()
                     val dc = earned.split(';').map { it.trim() }.firstOrNull { it.startsWith("sp_dc=") }
                     if (dc == null) {
                         say("no sp_dc cookie on the accounts page: nothing to copy")
                     } else {
-                        cookies().setCookie(ORIGIN, dc)
+                        cookies().setCookie("https://open.spotify.com", dc)
                         cookies().flush()
                         jar.flush()
                         say("sp_dc copied to the player's profile")
