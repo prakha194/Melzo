@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.music.spotui.ui.theme.AppMuted
 import androidx.compose.ui.window.Popup
 import app.myspoti.engine.R
 import app.myspoti.host.android.Logbook
@@ -54,7 +55,6 @@ fun sendLoginReport(context: android.content.Context) {
  * popup (a window of its own, above it), small, in the top corner Spotify's page leaves empty, and
  * not focusable: the keyboard and the form keep working under it.
  */
-@Composable
 /** The e-mail sign-in cannot finish in this WebView: a pasted session is the route that works. */
 @Composable
 fun PasteCookieButton() {
