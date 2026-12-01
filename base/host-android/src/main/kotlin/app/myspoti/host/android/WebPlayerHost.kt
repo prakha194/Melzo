@@ -404,12 +404,6 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                 if (PLAYER_ROOT.matches(url) && url != roots.getString(ROOT_KEY, null)) roots.edit().putString(ROOT_KEY, url).apply()
             }
 
-            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) {
-                val u = request.url.toString()
-                if (LoginLoad.isSpotifyAccounts(u) || request.isForMainFrame)
-                    Logbook.log("spotify login: http ${response.statusCode} ${response.reasonPhrase}: ${Logbook.noQuery(u)}")
-            }
-
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
                 if (request.url.host?.contains("spotify") == true)
                     Logbook.log("load error ${error.errorCode} ${error.description} ${Logbook.noQuery(request.url.toString()).take(120)}")
@@ -755,12 +749,6 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                     runCatching { view.destroy() }
                     done(true)
                 }
-            }
-
-            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) {
-                val u = request.url.toString()
-                if (LoginLoad.isSpotifyAccounts(u) || request.isForMainFrame)
-                    Logbook.log("spotify login: http ${response.statusCode} ${response.reasonPhrase}: ${Logbook.noQuery(u)}")
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
