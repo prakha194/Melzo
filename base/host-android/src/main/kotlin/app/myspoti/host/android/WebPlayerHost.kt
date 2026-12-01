@@ -710,7 +710,10 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             databaseEnabled = true
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             cacheMode = WebSettings.LOAD_DEFAULT
-            setSupportMultipleWindows(false)
+            // A sign-in page may open its captcha or an identity provider in a window of its own:
+            // refusing windows outright left such a step with nowhere to go.
+            setSupportMultipleWindows(true)
+            javaScriptCanOpenWindowsAutomatically = true
             // Spotify's sign-in runs Google's reCAPTCHA Enterprise in an iframe from google.com.
             // Without the Storage Access API that frame cannot keep its state, its console says
             // "requestStorageAccess: Permission denied", no captcha token is produced, and
