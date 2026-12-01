@@ -53,7 +53,9 @@ android {
         // The adb command line (com.music.spotui.cli): betas and debug builds only.
         manifestPlaceholders["cliEnabled"] = beta.toString()
         minSdk = 29
-        targetSdk = 36
+        // 35, as the client whose Spotify sign-in works (LastWave): on 36 the WebView refuses
+        // storage access to the reCAPTCHA frame Spotify's login runs, and the e-mail step 400s.
+        targetSdk = 35
         // CI release builds pass the tag's version (-PappVersionName / -PappVersionCode).
         versionCode = (findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 200
         versionName = version

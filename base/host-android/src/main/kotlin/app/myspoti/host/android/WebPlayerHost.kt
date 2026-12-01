@@ -698,7 +698,8 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
      * [done] once the sign-in page has been left for a page only a signed-in visitor reaches.
      */
     fun attachSignInView(root: ViewGroup, done: (Boolean) -> Unit) = main.post {
-        val ctx = android.content.MutableContextWrapper(context.applicationContext)
+        // The view's own context, as the client whose sign-in works builds it.
+        val ctx = root.context
         val w = WebView(ctx)
         fun say0(line: String) {
             runCatching { Logbook.log("spotify login: " + line.take(300)) }
@@ -740,6 +741,8 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             setAcceptThirdPartyCookies(w, true)
             removeAllCookies(null)
             flush()
+            // Storage too: a session left behind by an earlier attempt is what the page reads.
+            runCatching { android.webkit.WebStorage.getInstance().deleteAllData() }
         }
         // Everything the sign-in page does is written to the app's own log (Settings > the log),
         // so a failure can be read on the phone: which page loaded, which request failed, and what
