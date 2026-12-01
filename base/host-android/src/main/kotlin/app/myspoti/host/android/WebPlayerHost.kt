@@ -697,7 +697,12 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
      *
      * [done] once the sign-in page has been left for a page only a signed-in visitor reaches.
      */
+    /** The sign-in view on screen and what to do when it is finished (also by a pasted cookie). */
+    private var signInView: WebView? = null
+    private var signInDone: ((Boolean) -> Unit)? = null
+
     fun attachSignInView(root: ViewGroup, done: (Boolean) -> Unit) = main.post {
+        signInDone = done
         // The view's own context, as the client whose sign-in works builds it.
         val ctx = root.context
         val w = WebView(ctx)
@@ -781,6 +786,8 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                     }
                     runCatching { root.removeView(view) }
                     runCatching { view.destroy() }
+                    signInView = null
+                    signInDone = null
                     done(true)
                 }
             }
@@ -796,6 +803,7 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                 say("http ${response.statusCode} ${response.reasonPhrase}: ${Logbook.noQuery(request.url.toString())}")
             }
         }
+        signInView = w
         w.loadUrl("https://accounts.spotify.com/en/login")
         root.addView(w)
     }
@@ -820,7 +828,16 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             flush()
         }
         Logbook.log("spotify login: sp_dc pasted by hand (${value.length} chars), loading the player")
-        load()
+        // The sign-in view is still on screen and the app is still in its login state: without
+        // this, the cookie was accepted and nothing moved, which is the "stuck" after Done.
+        signInView?.let { v ->
+            runCatching { (v.parent as? ViewGroup)?.removeView(v) }
+            runCatching { v.destroy() }
+        }
+        signInView = null
+        val finished = signInDone
+        signInDone = null
+        finished?.invoke(true)
     }
 
     fun openLogin() = main.post {
