@@ -705,31 +705,35 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         )
         w.overScrollMode = View.OVER_SCROLL_NEVER
         w.settings.apply {
+            // The configuration Meld ships, and credits for fixing exactly this failure: Spotify's
+            // pages get the WebView's own user agent (a desktop one made Spotify answer
+            // "Something went wrong" right after the e-mail step), while nothing is spoofed here
+            // at all — no client hints, no page script.
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-            cacheMode = WebSettings.LOAD_DEFAULT
-            // A sign-in page may open its captcha or an identity provider in a window of its own:
-            // refusing windows outright left such a step with nowhere to go.
-            setSupportMultipleWindows(true)
+            loadWithOverviewMode = true
+            useWideViewPort = true
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             javaScriptCanOpenWindowsAutomatically = true
-            // Spotify's sign-in runs Google's reCAPTCHA Enterprise in an iframe from google.com.
-            // Without the Storage Access API that frame cannot keep its state, its console says
-            // "requestStorageAccess: Permission denied", no captcha token is produced, and
-            // /login/code/send answers 400 — the "Oops! Something went wrong" the user sees.
-            // Called by reflection: the method exists on the device's WebView but not in every
-            // compile SDK, and a missing one must not stop the build or the app.
+            setSupportMultipleWindows(false)
+            val ownAgent = runCatching { WebSettings.getDefaultUserAgent(ctx) }.getOrNull()
+            if (ownAgent != null) userAgentString = ownAgent
+            say0("user agent: ${userAgentString.take(90)}")
             runCatching {
                 android.webkit.WebSettings::class.java
                     .getMethod("setStorageAccessApiEnabled", java.lang.Boolean.TYPE)
                     .invoke(this, true)
-            }.onSuccess { Logbook.log("spotify login: storage access api enabled") }
-                .onFailure { Logbook.log("spotify login: storage access api unavailable: ${it.message}") }
+            }.onSuccess { say0("storage access api enabled") }
+                .onFailure { say0("storage access api unavailable: ${it.message}") }
         }
         // The default cookie store, not the player's profile: the reCAPTCHA frame Spotify's login
         // runs was refused storage access inside the profile. The sp_dc it earns is copied to the
         // player's profile when the sign-in completes.
+        fun say0(line: String) {
+            runCatching { Logbook.log("spotify login: " + line.take(300)) }
+            runCatching { android.util.Log.d("MelzoSpotify", line) }
+        }
         val jar = android.webkit.CookieManager.getInstance()
         jar.apply {
             setAcceptCookie(true)
