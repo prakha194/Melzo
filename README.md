@@ -24,6 +24,11 @@ No ads added by the app, no tracking, nothing sent to the developer. A free Spot
 </p>
 
 <p align="center">
+  <a href="https://github.com/prakha194/Melzo/releases"><img src="https://img.shields.io/github/downloads/prakha194/Melzo/total?label=total%20downloads&color=1DB954&style=flat-square" alt="Total downloads"></a>
+  <a href="https://github.com/prakha194/Melzo/stargazers"><img src="https://img.shields.io/github/stars/prakha194/Melzo?label=stars&color=1DB954&style=flat-square" alt="Stars"></a>
+</p>
+
+<p align="center">
   <a href="https://prakha194.github.io/buy-me-a-coffee/"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" height="44"></a>
   <a href="https://github.com/sponsors/prakha194"><img src="https://img.shields.io/badge/Sponsor_on_GitHub-%E2%9D%A4-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="44"></a>
 </p>
