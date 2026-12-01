@@ -47,8 +47,8 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleRelease \
-            -PappVersionName=1.0.25 \
-            -PappVersionCode=225 \
+            -PappVersionName=1.0.26 \
+            -PappVersionCode=226 \
             -Pabis=arm64-v8a,armeabi-v7a \
             -PupdateRepo=prakha194/Spoon \
             --no-daemon --stacktrace

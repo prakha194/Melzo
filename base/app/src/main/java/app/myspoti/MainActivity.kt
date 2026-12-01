@@ -259,6 +259,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
         onBackPressedDispatcher.addCallback(this, backToAccount)
+        // The player page asked for Spotify's sign-in: it opens in a plain WebView, never in the
+        // player's own view (whose fingerprint the accounts page refuses).
+        lifecycleScope.launch {
+            MyspotiRuntime.host.plainSignIn.collect { if (!showingLogin) showLogin() }
+        }
+
         lifecycleScope.launch {
             combine(androidx.compose.runtime.snapshotFlow { showingLogin && !connecting }, MyspotiRuntime.host.accounts.list) { login, list ->
                 login && MyspotiRuntime.host.multiProfile && list.others.isNotEmpty()

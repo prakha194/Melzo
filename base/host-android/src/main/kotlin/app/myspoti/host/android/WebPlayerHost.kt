@@ -42,6 +42,14 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
     // DROP_OLDEST: tryEmit under a main-thread stall must not drop the newest
     // state/result (the default SUSPEND overflow drops exactly the new value).
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 256, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /**
+     * The player page asked for Spotify's sign-in page. It is opened in a plain WebView instead
+     * (see [attachSignInView]): inside the player's own view, with its desktop Chrome fingerprint
+     * and client hints, the accounts page refuses the e-mail flow.
+     */
+    private val _plainSignIn = MutableSharedFlow<Unit>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val plainSignIn: kotlinx.coroutines.flow.SharedFlow<Unit> = _plainSignIn
     override val messages: SharedFlow<String> = _messages
 
     private val _url = MutableStateFlow("")
@@ -396,6 +404,12 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                 if (PLAYER_ROOT.matches(url) && url != roots.getString(ROOT_KEY, null)) roots.edit().putString(ROOT_KEY, url).apply()
             }
 
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) {
+                val u = request.url.toString()
+                if (LoginLoad.isSpotifyAccounts(u) || request.isForMainFrame)
+                    Logbook.log("spotify login: http ${response.statusCode} ${response.reasonPhrase}: ${Logbook.noQuery(u)}")
+            }
+
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
                 if (request.url.host?.contains("spotify") == true)
                     Logbook.log("load error ${error.errorCode} ${error.description} ${Logbook.noQuery(request.url.toString()).take(120)}")
@@ -466,6 +480,13 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val asked = request.url.toString()
+                if (LoginLoad.isSpotifyAccounts(asked) && LoginLoad.isLoginUrl(asked)) {
+                    // Never in this view: the sign-in goes to a WebView with no fingerprint of its own.
+                    Logbook.log("spotify login: the sign-in page is opened in a plain WebView")
+                    _plainSignIn.tryEmit(Unit)
+                    return true
+                }
                 val host = request.url.host.orEmpty()
                 // Stay on Spotify's own pages (player, login, consent); open nothing else.
                 // Exact or subdomain match: "evilspotify.com" must not count as Spotify.
@@ -734,6 +755,12 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                     runCatching { view.destroy() }
                     done(true)
                 }
+            }
+
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) {
+                val u = request.url.toString()
+                if (LoginLoad.isSpotifyAccounts(u) || request.isForMainFrame)
+                    Logbook.log("spotify login: http ${response.statusCode} ${response.reasonPhrase}: ${Logbook.noQuery(u)}")
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
