@@ -716,11 +716,14 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             // Without the Storage Access API that frame cannot keep its state, its console says
             // "requestStorageAccess: Permission denied", no captcha token is produced, and
             // /login/code/send answers 400 — the "Oops! Something went wrong" the user sees.
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                runCatching { setStorageAccessApiEnabled(true) }
-                    .onSuccess { Logbook.log("spotify login: storage access api enabled") }
-                    .onFailure { Logbook.log("spotify login: storage access api unavailable: ${it.message}") }
-            }
+            // Called by reflection: the method exists on the device's WebView but not in every
+            // compile SDK, and a missing one must not stop the build or the app.
+            runCatching {
+                android.webkit.WebSettings::class.java
+                    .getMethod("setStorageAccessApiEnabled", java.lang.Boolean.TYPE)
+                    .invoke(this, true)
+            }.onSuccess { Logbook.log("spotify login: storage access api enabled") }
+                .onFailure { Logbook.log("spotify login: storage access api unavailable: ${it.message}") }
         }
         cookies().apply {
             setAcceptCookie(true)
