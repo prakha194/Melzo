@@ -700,6 +700,10 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
     fun attachSignInView(root: ViewGroup, done: (Boolean) -> Unit) = main.post {
         val ctx = android.content.MutableContextWrapper(context.applicationContext)
         val w = WebView(ctx)
+        fun say0(line: String) {
+            runCatching { Logbook.log("spotify login: " + line.take(300)) }
+            runCatching { android.util.Log.d("MelzoSpotify", line) }
+        }
         w.layoutParams = ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
         )
@@ -730,10 +734,6 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         // The default cookie store, not the player's profile: the reCAPTCHA frame Spotify's login
         // runs was refused storage access inside the profile. The sp_dc it earns is copied to the
         // player's profile when the sign-in completes.
-        fun say0(line: String) {
-            runCatching { Logbook.log("spotify login: " + line.take(300)) }
-            runCatching { android.util.Log.d("MelzoSpotify", line) }
-        }
         val jar = android.webkit.CookieManager.getInstance()
         jar.apply {
             setAcceptCookie(true)
