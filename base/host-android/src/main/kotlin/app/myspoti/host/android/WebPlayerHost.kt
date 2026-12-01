@@ -705,14 +705,46 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             removeAllCookies(null)
             flush()
         }
+        // Everything the sign-in page does is written to the app's own log (Settings > the log),
+        // so a failure can be read on the phone: which page loaded, which request failed, and what
+        // the page itself printed when it answered "Oops! Something went wrong".
+        fun say(line: String) {
+            runCatching { Logbook.log("spotify login: " + line.take(300)) }
+            runCatching { android.util.Log.d("MelzoSpotify", line) }
+        }
+        w.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
+                if (m.messageLevel() != android.webkit.ConsoleMessage.MessageLevel.LOG)
+                    say("console ${m.messageLevel()}: ${m.message()} (${m.sourceId()}:${m.lineNumber()})")
+                return true
+            }
+        }
         w.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                if (Logbook.noQuery(url).contains("spotify")) say("page start: ${Logbook.noQuery(url)}")
+            }
+
             override fun onPageFinished(view: WebView, url: String) {
+                val clean = Logbook.noQuery(url)
+                say("page finished: $clean")
                 if (LoginLoad.isSpotifyAccounts(url) && !LoginLoad.isLoginUrl(url)) {
+                    say("signed in: the accounts page was reached")
                     cookies().flush()
                     runCatching { root.removeView(view) }
                     runCatching { view.destroy() }
                     done(true)
                 }
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                if (!request.isForMainFrame) return
+                say("web error ${error.errorCode} ${error.description}: ${Logbook.noQuery(request.url.toString())}")
+            }
+
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) {
+                // Only the frames and the accounts hosts: the page loads dozens of assets.
+                if (!request.isForMainFrame && request.url.host?.contains("accounts.spotify") != true) return
+                say("http ${response.statusCode} ${response.reasonPhrase}: ${Logbook.noQuery(request.url.toString())}")
             }
         }
         w.loadUrl("https://accounts.spotify.com/en/login")
