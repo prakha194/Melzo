@@ -712,6 +712,15 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             cacheMode = WebSettings.LOAD_DEFAULT
             setSupportMultipleWindows(false)
+            // Spotify's sign-in runs Google's reCAPTCHA Enterprise in an iframe from google.com.
+            // Without the Storage Access API that frame cannot keep its state, its console says
+            // "requestStorageAccess: Permission denied", no captcha token is produced, and
+            // /login/code/send answers 400 — the "Oops! Something went wrong" the user sees.
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                runCatching { setStorageAccessApiEnabled(true) }
+                    .onSuccess { Logbook.log("spotify login: storage access api enabled") }
+                    .onFailure { Logbook.log("spotify login: storage access api unavailable: ${it.message}") }
+            }
         }
         cookies().apply {
             setAcceptCookie(true)
