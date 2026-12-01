@@ -112,6 +112,7 @@ fun PasteCookieDialog(onClose: () -> Unit) {
     )
 }
 
+@Composable
 fun LoginHelpButton() {
     var open by remember { mutableStateOf(false) }
     val top = WindowInsets.statusBars.getTop(LocalDensity.current)
