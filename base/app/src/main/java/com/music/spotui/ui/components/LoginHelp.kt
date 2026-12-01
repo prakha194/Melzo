@@ -2,7 +2,9 @@ package com.music.spotui.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,6 +55,63 @@ fun sendLoginReport(context: android.content.Context) {
  * not focusable: the keyboard and the form keep working under it.
  */
 @Composable
+/** The e-mail sign-in cannot finish in this WebView: a pasted session is the route that works. */
+@Composable
+fun PasteCookieButton() {
+    var open by remember { mutableStateOf(false) }
+    val top = WindowInsets.statusBars.getTop(LocalDensity.current)
+    val gap = with(LocalDensity.current) { 12.dp.roundToPx() }
+    Popup(alignment = Alignment.TopEnd, offset = IntOffset(-gap, top + gap + with(LocalDensity.current) { 40.dp.roundToPx() })) {
+        Text(
+            "Sign in with a cookie",
+            color = AppText, fontFamily = AppSans, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xCC2A2A2A))
+                .clickable { open = true }.padding(horizontal = 14.dp, vertical = 7.dp),
+        )
+    }
+    if (open) PasteCookieDialog(onClose = { open = false })
+}
+
+/**
+ * Sign in on a computer, copy the `sp_dc` cookie, paste it here. The steps are written out
+ * because the cookie is httpOnly: no bookmarklet and no page script can read it for you.
+ */
+@Composable
+fun PasteCookieDialog(onClose: () -> Unit) {
+    var text by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onClose,
+        containerColor = Color(0xFF242424),
+        title = { Text("Sign in with a cookie", color = AppText, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                Text(
+                    "Spotify's sign-in page cannot complete inside Melzo — its captcha is blocked. " +
+                        "This route avoids the page entirely.\n\n" +
+                        "1. On a computer, open open.spotify.com in Chrome and sign in.\n" +
+                        "2. Press F12 → Application → Cookies → https://open.spotify.com\n" +
+                        "3. Copy the value of sp_dc (starts with AQ…).\n" +
+                        "4. Paste it below and press Sign in.",
+                    color = AppMuted, fontSize = 13.sp, lineHeight = 18.sp,
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = text, onValueChange = { text = it },
+                    label = { Text("sp_dc value") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                app.myspoti.host.android.MyspotiRuntime.host.setSessionCookie(text)
+                onClose()
+            }, enabled = text.isNotBlank()) { Text("Sign in", color = AppAccent) }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("Cancel", color = AppMuted) } },
+    )
+}
+
 fun LoginHelpButton() {
     var open by remember { mutableStateOf(false) }
     val top = WindowInsets.statusBars.getTop(LocalDensity.current)

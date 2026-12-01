@@ -797,6 +797,29 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         root.addView(w)
     }
 
+    /**
+     * The session, set by hand: the user signs in to Spotify in their own browser, copies the
+     * `sp_dc` cookie and pastes it here. Spotify's sign-in page cannot complete inside this
+     * WebView (its reCAPTCHA frame is refused storage access, so the e-mail step answers 400);
+     * this route needs no page at all, and the cookie is exactly what the page would have issued.
+     */
+    fun setSessionCookie(raw: String) = main.post {
+        val value = raw.trim().let {
+            if (it.startsWith("sp_dc=")) it.substringAfter("sp_dc=").substringBefore(';').trim() else it
+        }
+        if (value.isBlank() || value.length < 20) {
+            Logbook.log("spotify login: the pasted cookie is too short to be one (${value.length} chars)")
+            return@main.post
+        }
+        cookies().apply {
+            setCookie("https://open.spotify.com", "sp_dc=$value; Domain=.spotify.com; Path=/; Secure; HttpOnly")
+            setCookie("https://accounts.spotify.com", "sp_dc=$value; Domain=.spotify.com; Path=/; Secure; HttpOnly")
+            flush()
+        }
+        Logbook.log("spotify login: sp_dc pasted by hand (${value.length} chars), loading the player")
+        load()
+    }
+
     fun openLogin() = main.post {
         // A player retry or load timeout still pending would replace the sign-in page just asked for.
         main.removeCallbacks(retryPlayerPage)

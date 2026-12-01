@@ -173,7 +173,11 @@ class MainActivity : AppCompatActivity() {
                                 })
                                 load == LoginLoad.LOADING -> ConnectingScreen()
                                 // On Spotify's page itself: a way to a diagnostic report (the settings are out of reach).
-                                else -> com.music.spotui.ui.components.LoginHelpButton()
+                                else -> {
+                                    com.music.spotui.ui.components.LoginHelpButton()
+                                    // The e-mail sign-in cannot finish here: a pasted session can.
+                                    com.music.spotui.ui.components.PasteCookieButton()
+                                }
                             }
                         }
                         // Existing users, once, right after the update: the new look, live. Never after the
