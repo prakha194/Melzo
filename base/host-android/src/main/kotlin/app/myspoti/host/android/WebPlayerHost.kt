@@ -700,7 +700,6 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
     fun attachSignInView(root: ViewGroup, done: (Boolean) -> Unit) = main.post {
         val ctx = android.content.MutableContextWrapper(context.applicationContext)
         val w = WebView(ctx)
-        useProfile(w)
         w.layoutParams = ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
         )
@@ -725,10 +724,13 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             }.onSuccess { Logbook.log("spotify login: storage access api enabled") }
                 .onFailure { Logbook.log("spotify login: storage access api unavailable: ${it.message}") }
         }
-        cookies().apply {
+        // The default cookie store, not the player's profile: the reCAPTCHA frame Spotify's login
+        // runs was refused storage access inside the profile. The sp_dc it earns is copied to the
+        // player's profile when the sign-in completes.
+        val jar = android.webkit.CookieManager.getInstance()
+        jar.apply {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(w, true)
-            // From nothing: a flow left half finished is what the page answers with an error.
             removeAllCookies(null)
             flush()
         }
@@ -756,7 +758,17 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                 say("page finished: $clean")
                 if (LoginLoad.isSpotifyAccounts(url) && !LoginLoad.isLoginUrl(url)) {
                     say("signed in: the accounts page was reached")
-                    cookies().flush()
+                    // The session the sign-in earned, moved to the store the player reads.
+                    val earned = runCatching { jar.getCookie(ORIGIN) }.getOrNull().orEmpty()
+                    val dc = earned.split(';').map { it.trim() }.firstOrNull { it.startsWith("sp_dc=") }
+                    if (dc == null) {
+                        say("no sp_dc cookie on the accounts page: nothing to copy")
+                    } else {
+                        cookies().setCookie(ORIGIN, dc)
+                        cookies().flush()
+                        jar.flush()
+                        say("sp_dc copied to the player's profile")
+                    }
                     runCatching { root.removeView(view) }
                     runCatching { view.destroy() }
                     done(true)
