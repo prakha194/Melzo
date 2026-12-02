@@ -766,6 +766,7 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         w.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                 if (Logbook.noQuery(url).contains("spotify")) say("page start: ${Logbook.noQuery(url)}")
+                if (requestedWith == "pageStarted") runCatching { view.evaluateJavascript(REQUESTED_WITH_JS, null) }
             }
 
             override fun onPageFinished(view: WebView, url: String) {
@@ -804,6 +805,21 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             }
         }
         signInView = w
+        // Spotify rejects a sign-in whose requests carry the app's package in X-Requested-With
+        // (HTTP 400 on /login/code/send). Where the WebView lets the header be dropped, it is;
+        // otherwise the page sets the browser's own value, and the WebView adds nothing.
+        val requestedWith = when {
+            androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST) -> {
+                runCatching { androidx.webkit.WebSettingsCompat.setRequestedWithHeaderOriginAllowList(w.settings, emptySet()) }
+                "removed"
+            }
+            androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT) -> {
+                runCatching { androidx.webkit.WebViewCompat.addDocumentStartJavaScript(w, REQUESTED_WITH_JS, setOf("https://*.spotify.com")) }
+                "documentStart"
+            }
+            else -> "pageStarted"
+        }
+        say0("x-requested-with: $requestedWith")
         w.loadUrl("https://accounts.spotify.com/en/login")
         root.addView(w)
     }
