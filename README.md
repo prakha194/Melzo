@@ -10,7 +10,7 @@ Melzo
 No ads added by the app, no tracking, nothing sent to the developer. A free Spotify account is enough.
 
 > [!NOTE]
-> App is still on Development phase , Kindly report an issue, 
+> App is still on Development phase , Kindly report an issue, Your Patience is highly praised and valuable 😍🤭
 > Melzo is released under GPL-3.0 and maintained by Prashant. 😎. Melzo is not affiliated with Spotify.
 
 🌐 **[Website: prakha194.github.io/Melzo](https://prakha194.github.io/Melzo/)** — screenshots, the three-step install guide, FAQ and the extension store.
