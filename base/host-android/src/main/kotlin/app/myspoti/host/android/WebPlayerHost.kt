@@ -36,6 +36,36 @@ import java.io.ByteArrayInputStream
  * - [loginRequired] turns true on Spotify's login pages: the UI then shows [view] so the
  *   user signs in on Spotify's own page.
  */
+
+/**
+ * Sets `X-Requested-With: XMLHttpRequest` on the page's own requests. WebView adds the app's
+ * package to that header when it is missing, and Spotify answers 400 on /login/code/send when it
+ * sees a package there — the fix Meld shipped in 0.9.2.2.
+ */
+private const val REQUESTED_WITH_JS = """
+(() => {
+  if (window.__melzoRequestedWith) return;
+  window.__melzoRequestedWith = true;
+  const value = 'XMLHttpRequest';
+  const sameOrigin = (url) => { try { return new URL(url, location.href).origin === location.origin; } catch (e) { return false; } };
+  const originalFetch = window.fetch;
+  window.fetch = function (input, init) {
+    const request = new Request(input, init);
+    if (!sameOrigin(request.url) || request.headers.has('X-Requested-With')) return originalFetch.call(this, request);
+    const headers = new Headers(request.headers);
+    headers.set('X-Requested-With', value);
+    return originalFetch.call(this, new Request(request, { headers }));
+  };
+  const open = XMLHttpRequest.prototype.open;
+  const send = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (method, url) { this.__melzoSame = sameOrigin(url); return open.apply(this, arguments); };
+  XMLHttpRequest.prototype.send = function () {
+    if (this.__melzoSame) { try { this.setRequestHeader('X-Requested-With', value); } catch (e) {} }
+    return send.apply(this, arguments);
+  };
+})();
+"""
+
 class WebPlayerHost(private val context: Context) : BridgeHost {
     private val main = Handler(Looper.getMainLooper())
 
@@ -710,6 +740,21 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             runCatching { Logbook.log("spotify login: " + line.take(300)) }
             runCatching { android.util.Log.d("MelzoSpotify", line) }
         }
+        // Spotify rejects a sign-in whose requests carry the app's package in X-Requested-With
+        // (HTTP 400 on /login/code/send). Where the WebView lets the header be dropped, it is;
+        // otherwise the page sets the browser's own value, and the WebView adds nothing.
+        val requestedWith = when {
+            androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST) -> {
+                runCatching { androidx.webkit.WebSettingsCompat.setRequestedWithHeaderOriginAllowList(w.settings, emptySet()) }
+                "removed"
+            }
+            androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT) -> {
+                runCatching { androidx.webkit.WebViewCompat.addDocumentStartJavaScript(w, REQUESTED_WITH_JS, setOf("https://*.spotify.com")) }
+                "documentStart"
+            }
+            else -> "pageStarted"
+        }
+        say0("x-requested-with: $requestedWith")
         w.layoutParams = ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
         )
@@ -805,21 +850,6 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             }
         }
         signInView = w
-        // Spotify rejects a sign-in whose requests carry the app's package in X-Requested-With
-        // (HTTP 400 on /login/code/send). Where the WebView lets the header be dropped, it is;
-        // otherwise the page sets the browser's own value, and the WebView adds nothing.
-        val requestedWith = when {
-            androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST) -> {
-                runCatching { androidx.webkit.WebSettingsCompat.setRequestedWithHeaderOriginAllowList(w.settings, emptySet()) }
-                "removed"
-            }
-            androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT) -> {
-                runCatching { androidx.webkit.WebViewCompat.addDocumentStartJavaScript(w, REQUESTED_WITH_JS, setOf("https://*.spotify.com")) }
-                "documentStart"
-            }
-            else -> "pageStarted"
-        }
-        say0("x-requested-with: $requestedWith")
         w.loadUrl("https://accounts.spotify.com/en/login")
         root.addView(w)
     }
