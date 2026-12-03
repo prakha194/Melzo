@@ -319,7 +319,7 @@ object LocalPlayer {
                 return
             }
             if (SongPlayer.playUnavailableOnSpotify(t, p.currentPosition)) return
-            when (errors.failed(item.toString(), p.hasNextMediaItem())) {
+            when (errors.failed(item.toString(), p.hasNextMediaItem(), keepGoing = noAudio)) {
                 StreamErrors.Step.SKIP -> {
                     log("skipped ${t.title}: no extension had it and Spotify cannot play it now")
                     android.widget.Toast.makeText(Graph.app, Graph.app.getString(app.myspoti.engine.R.string.song_unavailable_skipped, t.title), android.widget.Toast.LENGTH_SHORT).show()
