@@ -794,6 +794,44 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             // Storage too: a session left behind by an earlier attempt is what the page reads.
             runCatching { android.webkit.WebStorage.getInstance().deleteAllData() }
         }
+
+        /**
+         * The sign-in is over when the session exists — the `sp_dc` cookie — whatever page Spotify
+         * leaves on screen. Waiting for a particular address left the user sitting on Spotify's
+         * account page until they happened to tap something that loaded another page.
+         */
+        fun finishIfSignedIn(why: String) {
+            if (signInView == null) return
+            val earned = runCatching { jar.getCookie("https://accounts.spotify.com") }.getOrNull().orEmpty() +
+                runCatching { jar.getCookie("https://open.spotify.com") }.getOrNull().orEmpty()
+            val dc = earned.split(';').map { it.trim() }.firstOrNull { it.startsWith("sp_dc=") } ?: return
+            say0("signed in ($why): sp_dc found")
+            cookies().setCookie("https://open.spotify.com", dc)
+            cookies().setCookie("https://accounts.spotify.com", dc)
+            cookies().flush()
+            jar.flush()
+            say0("sp_dc copied to the player's profile")
+            signInView?.let { v ->
+                runCatching { (v.parent as? ViewGroup)?.removeView(v) }
+                runCatching { v.destroy() }
+            }
+            signInView = null
+            val finished = signInDone
+            signInDone = null
+            finished?.invoke(true)
+        }
+
+        // Every 700 ms, for two minutes: the cookie, not the page.
+        val watch = object : Runnable {
+            var ticks = 0
+            override fun run() {
+                if (signInView == null) return
+                if (++ticks > 170) { say0("no sp_dc after two minutes: giving up the wait"); return }
+                finishIfSignedIn("cookie watch")
+                if (signInView != null) main.postDelayed(this, 700)
+            }
+        }
+        main.postDelayed(watch, 700)
         // Everything the sign-in page does is written to the app's own log (Settings > the log),
         // so a failure can be read on the phone: which page loaded, which request failed, and what
         // the page itself printed when it answered "Oops! Something went wrong".
@@ -809,6 +847,11 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             }
         }
         w.webViewClient = object : WebViewClient() {
+            override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                super.doUpdateVisitedHistory(view, url, isReload)
+                url?.let { finishIfSignedIn("history: ${Logbook.noQuery(it)}") }
+            }
+
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                 if (Logbook.noQuery(url).contains("spotify")) say("page start: ${Logbook.noQuery(url)}")
                 if (requestedWith == "pageStarted") runCatching { view.evaluateJavascript(REQUESTED_WITH_JS, null) }
@@ -824,26 +867,7 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                 // Any Spotify page that is not a sign-in page: after the code Spotify lands on
                 // its account site (www.spotify.com/account/...), not on open.spotify.com, so
                 // matching only the player host missed the end of the sign-in entirely.
-                val hostNow = runCatching { android.net.Uri.parse(url).host.orEmpty() }.getOrDefault("")
-                if (!LoginLoad.isLoginUrl(url) && (hostNow == "spotify.com" || hostNow.endsWith(".spotify.com"))) {
-                    say("signed in: left the login page for ${Logbook.noQuery(url)}")
-                    // The session the sign-in earned, moved to the store the player reads.
-                    val earned = runCatching { jar.getCookie("https://open.spotify.com") }.getOrNull().orEmpty()
-                    val dc = earned.split(';').map { it.trim() }.firstOrNull { it.startsWith("sp_dc=") }
-                    if (dc == null) {
-                        say("no sp_dc cookie on the accounts page: nothing to copy")
-                    } else {
-                        cookies().setCookie("https://open.spotify.com", dc)
-                        cookies().flush()
-                        jar.flush()
-                        say("sp_dc copied to the player's profile")
-                    }
-                    runCatching { root.removeView(view) }
-                    runCatching { view.destroy() }
-                    signInView = null
-                    signInDone = null
-                    done(true)
-                }
+                finishIfSignedIn("page finished: ${Logbook.noQuery(url)}")
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
