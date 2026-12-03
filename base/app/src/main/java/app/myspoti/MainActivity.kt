@@ -457,6 +457,8 @@ class MainActivity : AppCompatActivity() {
         choosingAccount = false
         val provider = com.music.spotui.data.preferences.AccountProviderPref.id
         Logbook.log("onboarding: music account $provider chosen before any sign-in")
+        // "None" means no Spotify account: an old session must not survive it and report a login.
+        if (provider == app.myspoti.api.account.AccountProviders.NONE) MyspotiRuntime.host.clearSession()
         if (com.music.spotui.ui.screens.Onboarding.afterChoice(provider, com.music.spotui.di.YtmRuntime.signedIn) ==
             com.music.spotui.ui.screens.AfterChoice.SPOTIFY_SIGN_IN) showLogin()
     }

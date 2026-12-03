@@ -817,8 +817,14 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             override fun onPageFinished(view: WebView, url: String) {
                 val clean = Logbook.noQuery(url)
                 say("page finished: $clean")
-                if (LoginLoad.isSpotifyAccounts(url) && !LoginLoad.isLoginUrl(url)) {
-                    say("signed in: the accounts page was reached")
+                // Signed in: the login page is left for a page only a signed-in visitor gets. With
+                // no continue= in the URL, Spotify lands on open.spotify.com itself — its account
+                // page — so that counts too; waiting for accounts.spotify.com alone left the
+                // sign-in view on Spotify's account page for good.
+                if (!LoginLoad.isLoginUrl(url) &&
+                    (LoginLoad.isSpotifyAccounts(url) || url.startsWith("https://open.spotify.com"))
+                ) {
+                    say("signed in: left the login page for ${Logbook.noQuery(url)}")
                     // The session the sign-in earned, moved to the store the player reads.
                     val earned = runCatching { jar.getCookie("https://open.spotify.com") }.getOrNull().orEmpty()
                     val dc = earned.split(';').map { it.trim() }.firstOrNull { it.startsWith("sp_dc=") }
@@ -884,6 +890,17 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         val finished = signInDone
         signInDone = null
         finished?.invoke(true)
+    }
+
+    /**
+     * No Spotify account: the session is dropped, without a sign-in page. Choosing "None" used to
+     * leave the old cookies in place, so the app came back up reporting a Spotify account that the
+     * user had deliberately not chosen.
+     */
+    fun clearSession() = main.post {
+        roots.edit().remove(SIGNED_IN_KEY).apply()
+        Logbook.log("session: cleared (no Spotify account chosen)")
+        cleanSlate { }
     }
 
     fun openLogin() = main.post {
