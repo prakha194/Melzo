@@ -477,18 +477,21 @@ class MainActivity : AppCompatActivity() {
             // it at once showed the app's own screens while it still believed nobody was signed in,
             // and the onboarding ("sign up") came back up. "Connecting" is shown instead, until the
             // player reports the session.
-            connecting = true
+            // Straight into the app: the sign-in is done the moment the cookie exists, and the
+            // player is sorted out behind the screens instead of holding the user on a spinner.
+            connecting = false
+            hideLogin()
+            sessionConfirmed()
             MyspotiRuntime.host.attach(root, visible = false)
-            MyspotiRuntime.host.load()
             lifecycleScope.launch {
-                val signedIn = MyspotiRuntime.awaitSignedIn(30_000)
-                connecting = false
-                if (signedIn) {
-                    sessionConfirmed()
-                    hideLogin()
-                } else {
-                    // The player never confirmed it: say so rather than starting the app over.
-                    loginProblem = true
+                MyspotiRuntime.host.load()
+                if (MyspotiRuntime.awaitSignedIn(12_000)) return@launch
+                // The player did not see the session: a fresh view, with the cookie already in the
+                // store, is the only thing that reliably clears a page that started anonymous.
+                MyspotiRuntime.host.reload()
+                if (!MyspotiRuntime.awaitSignedIn(12_000)) {
+                    // Still nothing: this time the login page is the honest answer.
+                    showLogin()
                 }
             }
         }
