@@ -472,11 +472,24 @@ class MainActivity : AppCompatActivity() {
     private fun showLogin() {
         showingLogin = true
         MyspotiRuntime.host.attachSignInView(root) { ok ->
-            hideLogin()
-            if (ok) {
-                // Signed in: the player page is loaded with the session the sign-in left.
-                MyspotiRuntime.host.attach(root, visible = false)
-                MyspotiRuntime.host.load()
+            if (!ok) { hideLogin(); return@attachSignInView }
+            // Signed in — but the session has to be confirmed before the login screen goes: dropping
+            // it at once showed the app's own screens while it still believed nobody was signed in,
+            // and the onboarding ("sign up") came back up. "Connecting" is shown instead, until the
+            // player reports the session.
+            connecting = true
+            MyspotiRuntime.host.attach(root, visible = false)
+            MyspotiRuntime.host.load()
+            lifecycleScope.launch {
+                val signedIn = MyspotiRuntime.awaitSignedIn(30_000)
+                connecting = false
+                if (signedIn) {
+                    sessionConfirmed()
+                    hideLogin()
+                } else {
+                    // The player never confirmed it: say so rather than starting the app over.
+                    loginProblem = true
+                }
             }
         }
     }
