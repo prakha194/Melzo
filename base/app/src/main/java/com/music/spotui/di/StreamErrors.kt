@@ -14,10 +14,15 @@ class StreamErrors(private val maxSkips: Int = MAX_SKIPS) {
     /** True the first time a stream failure of [uri] is told: it is then asked again; false when it already was. */
     fun alreadyRetried(uri: String): Boolean = !retried.add(uri)
 
-    /** A song failed: [uri] is its address, [hasNext] whether the queue goes on after it. */
-    fun failed(uri: String, hasNext: Boolean): Step = when {
+    /**
+     * A song failed: [uri] is its address, [hasNext] whether the queue goes on after it, and
+     * [keepGoing] whether a missing song must never stop the queue. A source that simply does not
+     * have a song (no extension had it, and Spotify cannot play it now) is a gap in the list, not a
+     * reason to stop: the next song is tried, however many gaps there are in a row.
+     */
+    fun failed(uri: String, hasNext: Boolean, keepGoing: Boolean = false): Step = when {
         retried.add(uri) -> Step.RETRY
-        hasNext && skips < maxSkips -> { skips++; Step.SKIP }
+        hasNext && (keepGoing || skips < maxSkips) -> { skips++; Step.SKIP }
         else -> Step.STOP
     }
 
