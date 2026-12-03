@@ -736,6 +736,10 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         // The view's own context, as the client whose sign-in works builds it.
         val ctx = root.context
         val w = WebView(ctx)
+        // The player's own profile, so the cookie is already where the player reads it: copying
+        // between stores raced the player's reload, which is why the sign-in sometimes took and
+        // sometimes came back to the login page.
+        useProfile(w)
         fun say0(line: String) {
             runCatching { Logbook.log("spotify login: " + line.take(300)) }
             runCatching { android.util.Log.d("MelzoSpotify", line) }
@@ -785,7 +789,7 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         // The default cookie store, not the player's profile: the reCAPTCHA frame Spotify's login
         // runs was refused storage access inside the profile. The sp_dc it earns is copied to the
         // player's profile when the sign-in completes.
-        val jar = android.webkit.CookieManager.getInstance()
+        val jar = cookies()
         jar.apply {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(w, true)
@@ -805,12 +809,8 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             val earned = runCatching { jar.getCookie("https://accounts.spotify.com") }.getOrNull().orEmpty() +
                 runCatching { jar.getCookie("https://open.spotify.com") }.getOrNull().orEmpty()
             val dc = earned.split(';').map { it.trim() }.firstOrNull { it.startsWith("sp_dc=") } ?: return
-            say0("signed in ($why): sp_dc found")
-            cookies().setCookie("https://open.spotify.com", dc)
-            cookies().setCookie("https://accounts.spotify.com", dc)
-            cookies().flush()
+            say0("signed in ($why): sp_dc found, on the player's own profile")
             jar.flush()
-            say0("sp_dc copied to the player's profile")
             signInView?.let { v ->
                 runCatching { (v.parent as? ViewGroup)?.removeView(v) }
                 runCatching { v.destroy() }
