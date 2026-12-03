@@ -269,6 +269,22 @@ class MainActivity : AppCompatActivity() {
             MyspotiRuntime.host.plainSignIn.collect { if (!showingLogin) showLogin() }
         }
 
+        // The sign-in is over the moment the page stops being one: Spotify lands on its own pages
+        // (the player, or the account page it serves instead of it). The app used to wait for the
+        // player to report ready, so it could stay in the sign-in state showing Spotify's account
+        // page with Melzo's Help buttons over it, looking stuck.
+        lifecycleScope.launch {
+            combine(MyspotiRuntime.host.url, MyspotiRuntime.loginRequired) { url, login -> url to login }
+                .collect { (url, login) ->
+                    if (showingLogin && !login && url.contains("open.spotify.com") && !url.contains("/login")) {
+                        hideLogin()
+                        MyspotiRuntime.host.attach(root, visible = false)
+                        // The player page itself, not whatever the sign-in left on screen.
+                        MyspotiRuntime.host.load()
+                    }
+                }
+        }
+
         lifecycleScope.launch {
             combine(androidx.compose.runtime.snapshotFlow { showingLogin && !connecting }, MyspotiRuntime.host.accounts.list) { login, list ->
                 login && MyspotiRuntime.host.multiProfile && list.others.isNotEmpty()
