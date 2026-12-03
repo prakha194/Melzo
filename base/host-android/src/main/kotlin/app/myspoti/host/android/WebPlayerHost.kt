@@ -821,9 +821,11 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                 // no continue= in the URL, Spotify lands on open.spotify.com itself — its account
                 // page — so that counts too; waiting for accounts.spotify.com alone left the
                 // sign-in view on Spotify's account page for good.
-                if (!LoginLoad.isLoginUrl(url) &&
-                    (LoginLoad.isSpotifyAccounts(url) || url.startsWith("https://open.spotify.com"))
-                ) {
+                // Any Spotify page that is not a sign-in page: after the code Spotify lands on
+                // its account site (www.spotify.com/account/...), not on open.spotify.com, so
+                // matching only the player host missed the end of the sign-in entirely.
+                val hostNow = runCatching { android.net.Uri.parse(url).host.orEmpty() }.getOrDefault("")
+                if (!LoginLoad.isLoginUrl(url) && (hostNow == "spotify.com" || hostNow.endsWith(".spotify.com"))) {
                     say("signed in: left the login page for ${Logbook.noQuery(url)}")
                     // The session the sign-in earned, moved to the store the player reads.
                     val earned = runCatching { jar.getCookie("https://open.spotify.com") }.getOrNull().orEmpty()

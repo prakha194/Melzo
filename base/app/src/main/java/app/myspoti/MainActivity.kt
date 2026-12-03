@@ -276,7 +276,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             combine(MyspotiRuntime.host.url, MyspotiRuntime.loginRequired) { url, login -> url to login }
                 .collect { (url, login) ->
-                    if (showingLogin && !login && url.contains("open.spotify.com") && !url.contains("/login")) {
+                    if (showingLogin && !login && url.contains("spotify.com") && !url.contains("/login")) {
                         hideLogin()
                         MyspotiRuntime.host.attach(root, visible = false)
                         // The player page itself, not whatever the sign-in left on screen.
