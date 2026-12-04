@@ -33,6 +33,7 @@
     paint('dl-total', 'Melzo');
     paint('ext-dl', 'Melzo-Extension');
     paint('ext-dl-page', 'Melzo-Extension');
+    paint('ext-dl-jio', 'Melzo-JioSaavn-Extension');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
