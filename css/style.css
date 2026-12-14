@@ -387,9 +387,10 @@ details.faq p { color: var(--muted); margin: 10px 0 0; }
     text-align: center;
     gap: 2px;
     padding: 14px 14px 16px;
-    background: rgba(18, 22, 19, 0.92);
-    -webkit-backdrop-filter: blur(16px) saturate(1.15);
-    backdrop-filter: blur(16px) saturate(1.15);
+    background: #121613;
+    background: rgba(18, 22, 19, 0.985);
+    -webkit-backdrop-filter: blur(22px) saturate(1.1);
+    backdrop-filter: blur(22px) saturate(1.1);
     border-left: 1px solid rgba(255, 255, 255, 0.07);
     box-shadow: -18px 0 44px rgba(0, 0, 0, 0.6);
     overflow-y: auto;
