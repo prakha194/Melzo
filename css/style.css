@@ -713,3 +713,29 @@ section[id] { scroll-margin-top: 84px; }
   .card:hover { transform: none; }
   .scroll-progress { display: none; }
 }
+
+/* coffee icon in the hero: same size as the others, shakes on hover */
+.icon-coffee {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffdd00;
+  color: #0a0a0a;
+  text-decoration: none;
+  align-self: center;
+  opacity: .95;
+}
+.icon-coffee svg { display: block; }
+.icon-coffee:hover svg,
+.icon-coffee:focus-visible svg { animation: cup-shake .55s ease-in-out; }
+
+@keyframes cup-shake {
+  0%, 100% { transform: rotate(0deg); }
+  15%      { transform: rotate(-13deg); }
+  35%      { transform: rotate(11deg); }
+  55%      { transform: rotate(-8deg); }
+  75%      { transform: rotate(5deg); }
+}
