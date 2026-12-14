@@ -332,8 +332,8 @@ details.faq p { color: var(--muted); margin: 10px 0 0; }
   margin-bottom: 22px;
 }
 .footer-nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.footer-nav a { color: var(--muted); }
-.footer-nav a:hover { color: var(--text); }
+.footer-nav a { color: #4da3ff; }
+.footer-nav a:hover { color: #8cc4ff; text-decoration: underline; }
 .footer-bottom {
   border-top: 1px solid var(--line);
   padding-top: 18px;
