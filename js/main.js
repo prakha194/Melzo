@@ -13,6 +13,20 @@
     links.addEventListener("click", function (e) {
       if (e.target.tagName === "A") links.classList.remove("open");
     });
+    // tap anywhere outside the drawer (or press Escape) closes it
+    function closeMenu() {
+      if (!links.classList.contains("open")) return;
+      links.classList.remove("open");
+      burger.setAttribute("aria-expanded", "false");
+    }
+    document.addEventListener("click", function (e) {
+      if (!links.classList.contains("open")) return;
+      if (links.contains(e.target) || burger.contains(e.target)) return;
+      closeMenu();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeMenu();
+    });
   }
 
   // ---- latest APK, straight from the release ----
