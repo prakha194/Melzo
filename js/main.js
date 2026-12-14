@@ -30,17 +30,15 @@
     })
     .then(function (rel) {
       if (!rel || !rel.tag_name) return;
-      var apk = (rel.assets || []).filter(function (a) {
-        return /\.apk$/i.test(a.name);
-      })[0];
+      var apks = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); });
+      // prefer the universal build, else the first APK, else the release page
+      var apk = apks.filter(function (a) { return /universal/i.test(a.name); })[0] || apks[0];
       if (dlVer) dlVer.textContent = rel.tag_name;
-      if (apk) {
-        if (dlBtn) dlBtn.href = apk.browser_download_url;
-        if (dlNote) dlNote.textContent = Math.round(apk.size / 1048576) + " MB";
-      }
+      if (dlBtn) dlBtn.href = apk ? apk.browser_download_url : rel.html_url;
+      if (dlNote) dlNote.textContent = apk ? Math.round(apk.size / 1048576) + " MB" : "latest APK";
     })
     .catch(function () {
-      /* keep the static version and link already in the page */
+      /* offline or rate-limited: the button still opens /releases/latest */
     });
 
   // ---- screenshot slider: swipe, arrows, dots, autoplay ----
