@@ -29,6 +29,22 @@
     });
   }
 
+  // ---- features: five visible, the rest behind a button ----
+  document.querySelectorAll(".feature-more").forEach(function (btn) {
+    var stack = document.getElementById(btn.getAttribute("data-target"));
+    if (!stack) return;
+    var cards = stack.querySelectorAll(":scope > .card");
+    var hidden = cards.length - 5;
+    btn.textContent = "Show " + hidden + " more";
+    btn.addEventListener("click", function () {
+      var open = !stack.classList.contains("collapsed");
+      stack.classList.toggle("collapsed");
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      btn.textContent = open ? "Show " + hidden + " more" : "Show less";
+      if (open) stack.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
   // ---- latest APK, straight from the release ----
   var REPO = "prakha194/Melzo";
   var dlBtn = document.getElementById("dl-btn");

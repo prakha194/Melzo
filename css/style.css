@@ -769,3 +769,35 @@ section[id] { scroll-margin-top: 84px; }
   82%           { transform: rotate(-3deg); }
   86%           { transform: rotate(0deg); }
 }
+
+/* features: five visible, the rest behind one button */
+.feature-stack.collapsed > .card:nth-child(n+6) { display: none; }
+
+.feature-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 13px 18px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent-2);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.feature-more:hover { background: var(--card-2); border-color: rgba(29, 185, 84, 0.45); }
+.feature-more::after {
+  content: "";
+  width: 8px; height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform .2s ease;
+}
+.feature-more[aria-expanded="true"]::after { transform: rotate(-135deg) translateY(-2px); }
