@@ -617,6 +617,93 @@ section[id] { scroll-margin-top: 84px; }
 }
 .slider-dots .dot.on { background: var(--accent); width: 22px; border-radius: 5px; }
 
+
+/* ---------- phone frame around the slider ---------- */
+.phone {
+  position: relative;
+  width: min(300px, 78vw);
+  margin: 6px auto 0;
+  aspect-ratio: 540 / 1098;
+  border-radius: 40px;
+  background: #000;
+  border: 10px solid #16191c;
+  box-shadow:
+    0 0 0 2px #262b2f,
+    0 30px 60px rgba(0, 0, 0, 0.65),
+    0 0 80px rgba(29, 185, 84, 0.16);
+  overflow: hidden;
+}
+.phone-notch {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 18px;
+  border-radius: 0 0 12px 12px;
+  background: #0b0d0f;
+  z-index: 3;
+  pointer-events: none;
+}
+.phone .slider { position: absolute; inset: 0; }
+.phone .slider-track {
+  height: 100%;
+  gap: 0;
+  padding: 0;
+  scroll-snap-type: x mandatory;
+}
+.phone .slide { width: 100%; height: 100%; scroll-snap-align: center; text-align: left; }
+.phone .slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.phone .slide figcaption { display: none; }
+.phone .slider-btn { display: none; }
+
+/* name of the screenshot, between the phone and the tabs */
+.shot-name {
+  margin: 16px 0 10px;
+  text-align: center;
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* numbered tabs */
+.shot-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.shot-tabs .tab {
+  min-width: 44px;
+  padding: 9px 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.shot-tabs .tab:hover { color: var(--text); border-color: rgba(29, 185, 84, 0.45); }
+.shot-tabs .tab.on {
+  color: #04170a;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px rgba(29, 185, 84, 0.35);
+  transform: translateY(-1px);
+}
+
 /* ---------- compact feature tiles ---------- */
 .grid { gap: 12px; }
 .card { padding: 16px 18px; border-radius: 15px; }

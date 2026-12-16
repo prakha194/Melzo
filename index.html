@@ -39,7 +39,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=18">
 
 <script type="application/ld+json">
 {
@@ -223,7 +223,9 @@
       <figure class="shot-wide">
         <img src="img/banner.jpg" alt="Melzo in its two looks: the Immersive home and player, the Classic player and an artist page" width="1600" height="900" decoding="async">
       </figure>
-      <div class="slider" id="shots-slider">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="slider" id="shots-slider">
         <button class="slider-btn slider-prev" type="button" aria-label="Previous screenshot">‹</button>
         <div class="slider-track" id="shots-track" tabindex="0" aria-label="Screenshots of Melzo">
         <figure class="slide">
@@ -249,7 +251,9 @@
         </div>
         <button class="slider-btn slider-next" type="button" aria-label="Next screenshot">›</button>
       </div>
-      <div class="slider-dots" id="shots-dots" aria-label="Choose a screenshot"></div>
+      </div>
+      <p class="shot-name" id="shots-name" aria-live="polite">Classic · Home</p>
+      <div class="shot-tabs" id="shots-tabs" aria-label="Choose a screenshot"></div>
     </div>
   </section>
 
@@ -421,6 +425,6 @@
 </footer>
 
 <script src="js/downloads.js?v=2" defer></script>
-<script src="js/main.js?v=7" defer></script>
+<script src="js/main.js?v=8" defer></script>
 </body>
 </html>

@@ -96,26 +96,37 @@
       track.scrollTo({ left: target * step(), behavior: reduce ? "auto" : "smooth" });
     }
 
-    if (dotsBox) {
-      slides.forEach(function (_, i) {
+    var nameLine = document.getElementById("shots-name");
+    var tabsBox = document.getElementById("shots-tabs") || dotsBox;
+
+    if (tabsBox) {
+      slides.forEach(function (slide, i) {
         var b = document.createElement("button");
         b.type = "button";
-        b.className = "dot";
-        b.setAttribute("aria-label", "Screenshot " + (i + 1));
+        b.className = "tab";
+        b.textContent = String(i + 1);
+        var cap = slide.querySelector("figcaption");
+        b.setAttribute("aria-label", cap ? cap.textContent : "Screenshot " + (i + 1));
+        b.title = cap ? cap.textContent : "Screenshot " + (i + 1);
         b.addEventListener("click", function () {
           goTo(i);
           restart();
         });
-        dotsBox.appendChild(b);
+        tabsBox.appendChild(b);
       });
     }
 
     function paintDots() {
-      if (!dotsBox) return;
       var i = current();
-      Array.prototype.forEach.call(dotsBox.children, function (d, k) {
-        d.classList.toggle("on", k === i);
-      });
+      if (tabsBox) {
+        Array.prototype.forEach.call(tabsBox.children, function (d, k) {
+          d.classList.toggle("on", k === i);
+        });
+      }
+      if (nameLine && slides[i]) {
+        var cap = slides[i].querySelector("figcaption");
+        if (cap) nameLine.textContent = cap.textContent;
+      }
     }
 
     var scrollTimer = null;
