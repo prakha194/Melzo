@@ -424,17 +424,18 @@ details.faq p { color: var(--muted); margin: 10px 0 0; }
   .nav-cta { justify-content: center; margin-top: 10px; width: 100%; }
   .grid-3, .grid-2 { grid-template-columns: 1fr; }
   .ext {
-    grid-template-columns: 62px 1fr;
-    gap: 14px;
+    grid-template-columns: 54px 1fr;
+    gap: 12px;
     align-items: start;
-    padding: 16px;
+    padding: 12px;
     text-align: left;
   }
-  .ext img { width: 62px; height: 62px; border-radius: 14px; }
-  .ext h2 { font-size: 1.02rem; margin: 0 0 6px; }
-  .ext p { font-size: 0.86rem; margin: 0 0 12px; line-height: 1.55; }
-  .ext .pill { font-size: 0.72rem; padding: 4px 9px; }
-  .ext .btn { padding: 10px 14px; font-size: 0.84rem; }
+  .ext img { width: 54px; height: 54px; border-radius: 12px; }
+  .ext h2 { font-size: 0.95rem; margin: 0 0 4px; }
+  .ext p { font-size: 0.78rem; margin: 0 0 9px; line-height: 1.45; }
+  .ext .pill-row { gap: 6px; margin-bottom: 10px !important; }
+  .ext .pill { font-size: 0.66rem; padding: 3px 8px; }
+  .ext .btn { padding: 8px 12px; font-size: 0.78rem; }
   .hero { padding: 20px 0 18px; }
   .hero-avatar { width: 54px; height: 54px; margin-bottom: 6px; box-shadow: 0 0 0 5px rgba(29, 185, 84, 0.09), var(--shadow); }
   .eyebrow { margin-bottom: 10px; padding: 4px 10px; font-size: 0.62rem; }
@@ -634,7 +635,7 @@ section[id] { scroll-margin-top: 84px; }
 /* ---------- phone frame around the slider ---------- */
 .phone {
   position: relative;
-  width: min(300px, 78vw);
+  width: min(252px, 64vw);
   margin: 6px auto 0;
   aspect-ratio: 540 / 1098;
   border-radius: 40px;
