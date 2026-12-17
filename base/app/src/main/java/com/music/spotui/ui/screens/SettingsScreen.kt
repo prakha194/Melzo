@@ -1124,8 +1124,11 @@ private fun LyricsTranslationRow() {
 
 /** A size in MB as the storage rows show it ("256 MB", "1 GB"). */
 @Composable
-internal fun cacheSizeLabel(mb: Int): String =
-    if (mb >= 1024) stringResource(R.string.settings_storage_gb, mb / 1024) else stringResource(R.string.settings_storage_mb, mb)
+internal fun cacheSizeLabel(mb: Int): String = when {
+    mb <= 0 -> "Unlimited"
+    mb >= 1024 -> stringResource(R.string.settings_storage_gb, mb / 1024)
+    else -> stringResource(R.string.settings_storage_mb, mb)
+}
 
 /** Storage: the media cache's size (applied when the app starts again) and the caches' space, with a button that empties them. */
 @Composable
@@ -1153,6 +1156,24 @@ private fun StorageRows() {
                         .background(if (selected) com.music.spotui.ui.theme.AppAccent else tone(0xFF2A2A2A))
                         .clickable { storage.chooseMediaCacheMb(mb) }
                         .padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
+        }
+        // Which networks the cache may fill on: both by default.
+        Text(
+            "Fill the cache on",
+            color = AppText, fontSize = 14.sp, modifier = Modifier.padding(top = 14.dp),
+        )
+        Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            for ((key, label) in listOf("both" to "Wi-Fi and data", "wifi" to "Wi-Fi only", "mobile" to "Data only")) {
+                val selected = storage.cacheNetwork == key
+                Text(
+                    label,
+                    color = if (selected) Color.Black else AppText, fontSize = 13.sp,
+                    modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                        .background(if (selected) com.music.spotui.ui.theme.AppAccent else tone(0xFF2A2A2A))
+                        .clickable { storage.cacheNetwork = key }
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
                 )
             }
         }

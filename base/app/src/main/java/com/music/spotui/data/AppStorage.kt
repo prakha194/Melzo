@@ -18,13 +18,14 @@ import java.io.File
 object AppStorage {
     private const val PREFS = "myspoti_prefs"
     private const val KEY_MEDIA_MB = "media_cache_mb"
-    private const val MEDIA_DEFAULT_MB = 256
+    private const val MEDIA_DEFAULT_MB = 3072
 
     /**
      * The sizes offered for the media cache, in MB. 256 MB unless chosen: it holds the songs the
      * extensions stream (the next one read whole ahead), and a lossless song is 30 to 40 MB.
      */
-    val MEDIA_CACHE_CHOICES = listOf(64, 256, 512, 1024)
+    /** Cache sizes, in MB; 0 is unlimited. Songs and Canvas clips share this cache. */
+    val MEDIA_CACHE_CHOICES = listOf(1024, 3072, 5120, 0)
 
     /** The media cache's size as chosen, in MB (Compose state). */
     var mediaCacheMb by mutableStateOf(
@@ -41,7 +42,30 @@ object AppStorage {
     }
 
     /** The media cache's limit in bytes, read once when the cache is opened. */
-    fun mediaCacheLimit(): Long = mediaCacheMb.also { mediaCacheMbOpen = it } * 1024L * 1024
+    fun mediaCacheLimit(): Long {
+        val mb = mediaCacheMb.also { mediaCacheMbOpen = it }
+        // 0: no ceiling the phone can reach (an evictor with a huge budget keeps everything it can).
+        return if (mb <= 0) 512L * 1024 * 1024 * 1024 else mb * 1024L * 1024
+    }
+
+    /** True when the chosen network policy allows filling the cache right now. */
+    fun cacheAllowedNow(): Boolean {
+        val cm = Graph.app.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+            ?: return true
+        val caps = runCatching { cm.getNetworkCapabilities(cm.activeNetwork) }.getOrNull() ?: return true
+        val wifi = caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)
+        return when (cacheNetwork) {
+            "wifi" -> wifi
+            "mobile" -> !wifi
+            else -> true
+        }
+    }
+
+    /** Which networks the cache may fill on: "both" (the default), "wifi" or "mobile". */
+    var cacheNetwork: String
+        get() = Graph.app.getSharedPreferences(PREFS, 0).getString("cache_network", "both") ?: "both"
+        set(value) = Graph.app.getSharedPreferences(PREFS, 0).edit().putString("cache_network", value).apply()
 
     /** What each part takes, in bytes. */
     class Usage(val media: Long, val automix: Long, val images: Long) {

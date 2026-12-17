@@ -382,7 +382,8 @@ object LocalPlayer {
                 // The whole next song (or its start, a long one) into the cache: it plays on if
                 // the network drops meanwhile, airplane mode included (reported: the song after
                 // skipped a few seconds into a flight).
-                if (cheap && isActive && !com.music.spotui.data.DataSaver.active)
+                if (cheap && isActive && !com.music.spotui.data.DataSaver.active &&
+                    com.music.spotui.data.AppStorage.cacheAllowedNow())
                     com.music.spotui.data.offline.ExtStreamCache.cacheAhead(Graph.app, uri) { isActive }
             }
         }

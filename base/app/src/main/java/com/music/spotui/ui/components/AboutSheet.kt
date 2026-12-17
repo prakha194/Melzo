@@ -126,7 +126,7 @@ private fun RoundLink(
             Icon(
                 icon, contentDescription = label, tint = Color.White,
                 // Discord's mark is wide: a size down keeps it from touching the circle's edge.
-                modifier = Modifier.size(if (label == "Discord") 21.dp else 26.dp),
+                modifier = Modifier.size(if (label == "Discord") 25.dp else 26.dp),
             )
         } else {
             Text(
