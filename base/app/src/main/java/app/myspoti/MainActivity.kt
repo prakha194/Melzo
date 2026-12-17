@@ -497,10 +497,9 @@ class MainActivity : AppCompatActivity() {
                 // The player did not see the session: a fresh view, with the cookie already in the
                 // store, is the only thing that reliably clears a page that started anonymous.
                 MyspotiRuntime.host.reload()
-                if (!MyspotiRuntime.awaitSignedIn(12_000)) {
-                    // Still nothing: this time the login page is the honest answer.
-                    showLogin()
-                }
+                // Never back to the sign-up screen: the cookie is the session, and the player is
+                // given as many tries as it needs. Bouncing the user out was the worse failure.
+                MyspotiRuntime.awaitSignedIn(20_000)
             }
         }
     }

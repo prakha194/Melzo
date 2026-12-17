@@ -959,7 +959,10 @@ private fun AccountProviderRows() {
         Text(stringResource(R.string.settings_account_provider_title), color = AppText, fontSize = 16.sp)
         Text(stringResource(R.string.settings_account_provider_detail), color = AppMuted, fontSize = 12.sp)
         Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
+            // "None" is not offered once Spotify is signed in: there is nothing to switch to.
+            val signedIn = ctx.getSharedPreferences("myspoti_prefs", 0).getBoolean("LoggedIn", false)
             for (id in app.myspoti.api.account.AccountProviders.OFFERED) {
+                if (signedIn && id == app.myspoti.api.account.AccountProviders.NONE) continue
                 val selected = pref.id == id
                 Text(
                     com.music.spotui.ui.components.accountProviderLabel(id),

@@ -820,9 +820,6 @@ private fun ImmersiveStrip(
                     modifier = Modifier.titleMarquee(iterations = 1),
                 )
             }
-            // Download, with the same action the song menu runs: a tap downloads, and a tap on a
-            // downloaded song offers to remove it.
-            DownloadButton(size = 26.dp)
             LikeButton(liked = liked, size = 26.dp, onClick = onLike)
         }
         Spacer(modifier = Modifier.height(10.dp))
@@ -1228,6 +1225,7 @@ fun PlayerInfo(
         // No like for a file of the device (not in the Spotify library; an extension's stream or a
         // download is), and none during an ad break: the + would save the song from before the break.
         if (!adPlaying && SongPlayer.canLike) {
+            DownloadButton(size = 26.dp)
             if (likeSong != null) AddButton(song = likeSong, liked = liked, touch = com.music.spotui.ui.components.MinTouch, onLike = onLikeClick)
             else LikeButton(liked = liked, touch = com.music.spotui.ui.components.MinTouch, onClick = onLikeClick)
         }

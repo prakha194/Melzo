@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -94,10 +95,10 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp),
             ) {
-                RoundLink(Color(0xFF30363D), "GH", REPO_URL) { openUrl(context, it) }
+                RoundLink(Color(0xFF30363D), "GitHub", REPO_URL, BrandIcons.GitHub) { openUrl(context, it) }
                 RoundLink(Color(0xFFFFDD00), "\u2615", COFFEE_URL) { openUrl(context, it) }
-                RoundLink(Color(0xFF5865F2), "Discord", DISCORD_URL) { openUrl(context, it) }
-                RoundLink(Color(0xFF229ED9), "Telegram", TELEGRAM_URL) { openUrl(context, it) }
+                RoundLink(Color(0xFF5865F2), "Discord", DISCORD_URL, BrandIcons.Discord) { openUrl(context, it) }
+                RoundLink(Color(0xFF229ED9), "Telegram", TELEGRAM_URL, BrandIcons.Telegram) { openUrl(context, it) }
                 RoundLink(Color(0xFF2A2A2A), "\uD83C\uDF10", SITE_URL) { openUrl(context, it) }
             }
             Box(
@@ -112,16 +113,23 @@ fun AboutSheet(onDismiss: () -> Unit) {
 
 /** A small round link button: a coloured circle with a one-word label, for the row of links. */
 @Composable
-private fun RoundLink(colour: Color, label: String, url: String, open: (String) -> Unit) {
+private fun RoundLink(
+    colour: Color, label: String, url: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    open: (String) -> Unit,
+) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(46.dp).clip(RoundedCornerShape(50))
             .background(colour).pressable(0.9f) { open(url) },
     ) {
-        Text(
-            label, color = if (colour == Color(0xFFFFDD00) || colour == Color(0xFF229ED9)) Color.Black else Color.White,
-            fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-        )
+        if (icon != null) {
+            Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(24.dp))
+        } else {
+            Text(
+                label, color = if (colour == Color(0xFFFFDD00) || colour == Color(0xFF229ED9)) Color.Black else Color.White,
+                fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            )
+        }
     }
 }
 
