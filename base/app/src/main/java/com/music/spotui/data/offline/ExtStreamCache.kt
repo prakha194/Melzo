@@ -129,6 +129,7 @@ object ExtStreamCache {
         val cache = songCache(context)
         if (cache.cacheSpace >= com.music.spotui.data.AppStorage.songCacheLimit()) {
             com.music.spotui.data.AppStorage.songCacheFull = true
+            app.myspoti.host.android.Logbook.log("cache: full at ${cache.cacheSpace / 1048576} MB, ${uri.lastPathSegment} not kept")
             return
         }
         val cap = com.music.spotui.data.AppStorage.songCacheLimit() / 2
@@ -138,6 +139,11 @@ object ExtStreamCache {
             while (keepGoing()) runCatching { Thread.sleep(250) }.onFailure { return@Thread }
             writer.cancel()
         }.apply { isDaemon = true; name = "ext-cache-watch"; start() }
-        try { writer.cache() } finally { watch.interrupt() }
+        try {
+            writer.cache()
+            app.myspoti.host.android.Logbook.log("cache: ${uri.lastPathSegment} kept (${cache.cacheSpace / 1048576} MB in all)")
+        } catch (e: Throwable) {
+            app.myspoti.host.android.Logbook.log("cache: ${uri.lastPathSegment} not kept: ${e.message}")
+        } finally { watch.interrupt() }
     }
 }

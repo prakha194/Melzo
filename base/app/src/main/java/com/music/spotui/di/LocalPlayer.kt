@@ -374,7 +374,10 @@ object LocalPlayer {
                 val cheap = !com.music.spotui.data.DataSaver.metered
                 if (s.manifest != null) {
                     val live = com.music.spotui.data.offline.DashLive.open(s.manifest!!, s.headers, com.music.spotui.data.offline.OfflineDownloader.DownloadUa)
-                    if (cheap && isActive) live.warm()
+                    if (cheap && isActive) {
+                        live.warm()
+                        app.myspoti.host.android.Logbook.log("cache: ${uri.lastPathSegment} is DASH, its segments are not kept")
+                    }
                 } else if (cheap && isActive) {
                     com.music.spotui.data.offline.StreamHead.fetch(uri.lastPathSegment.orEmpty(), s.url, s.headers,
                         System.currentTimeMillis() + s.keepMs(HEAD_KEEP_MS)) { isActive }

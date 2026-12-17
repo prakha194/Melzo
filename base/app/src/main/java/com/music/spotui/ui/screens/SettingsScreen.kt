@@ -1200,6 +1200,29 @@ private fun StorageRows() {
             }
         }
     }
+    // The songs' own clear, apart from the media cache above.
+    var clearingSongs by remember { mutableStateOf(false) }
+    var songBytes by remember { mutableStateOf(storage.songCacheBytes(ctx)) }
+    androidx.compose.foundation.layout.Column(
+        Modifier.fillMaxWidth().clickable(enabled = !clearingSongs) {
+            clearingSongs = true
+            scope.launch {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    java.io.File(ctx.cacheDir, "songs").deleteRecursively()
+                }
+                storage.songCacheFull = false
+                songBytes = 0L
+                clearingSongs = false
+                android.widget.Toast.makeText(ctx, "Song cache cleared", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }.padding(horizontal = 20.dp, vertical = 10.dp),
+    ) {
+        Text("Clear song cache", color = AppText, fontSize = 16.sp)
+        Text(
+            android.text.format.Formatter.formatShortFileSize(ctx, songBytes) + ": songs kept on this phone. Downloads are kept.",
+            color = AppMuted, fontSize = 12.sp,
+        )
+    }
     androidx.compose.foundation.layout.Column(
         Modifier.fillMaxWidth().clickable(enabled = !clearing) {
             clearing = true
