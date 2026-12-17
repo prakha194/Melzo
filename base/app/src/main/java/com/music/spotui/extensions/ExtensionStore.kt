@@ -111,11 +111,15 @@ object ExtensionStore {
         scope.launch {
             runCatching {
                 val installed = Extensions.registry.value.extensions.map { it.id }.toSet()
-                val sources = read().filter { isOfficial(it.first) }
-                if (sources.isEmpty()) return@runCatching
-                sources.forEach { (url, catalog) ->
+                val officialSources: List<Pair<String, Catalog>> = read().filter { isOfficial(it.first) }
+                if (officialSources.isEmpty()) return@runCatching
+                officialSources.forEach { pair ->
+                    val url: String = pair.first
+                    val catalog: Catalog = pair.second
                     catalog.extensions.firstOrNull { it.id !in installed }?.let { e ->
-                        val (zip, pkg) = Extensions.download(url, e)
+                        val pair2 = Extensions.download(url, e)
+                        val zip: ByteArray = pair2.first
+                        val pkg = pair2.second
                         Extensions.install(
                             zip, pkg, Grants.keys(pkg.manifest), url,
                             Extensions.clashes(pkg.manifest), { true }, noticeAccepted = true,
