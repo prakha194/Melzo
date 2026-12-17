@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.ArrowCircleDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
@@ -821,7 +822,7 @@ private fun ImmersiveStrip(
             }
             // Download, with the same action the song menu runs: a tap downloads, and a tap on a
             // downloaded song offers to remove it.
-            DownloadButton(current, size = 26.dp)
+            DownloadButton(size = 26.dp)
             LikeButton(liked = liked, size = 26.dp, onClick = onLike)
         }
         Spacer(modifier = Modifier.height(10.dp))
@@ -1037,10 +1038,10 @@ fun ExplicitBadge(modifier: Modifier = Modifier) {
  * Liked = green disc with a check; not liked = outlined plus (official app). [touch]: the square
  * that answers the finger, the glyph centred in it at [size] (a 28 dp target was hard to hit).
  */
-@Composable
 /** The current song's download, beside the heart: downloads, cancels, or offers to remove. */
 @Composable
-private fun DownloadButton(song: com.music.spotui.data.api.SongsModel, size: androidx.compose.ui.unit.Dp = 26.dp) {
+private fun DownloadButton(size: androidx.compose.ui.unit.Dp = 26.dp) {
+    val song: com.music.spotui.data.entity.SongsModel = com.music.spotui.di.SongPlayer.nowPlaying.value
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val key = song.spotifyTrackId
     var confirmRemove by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -1068,7 +1069,7 @@ private fun DownloadButton(song: com.music.spotui.data.api.SongsModel, size: and
             )
         } else {
             Icon(
-                if (downloaded) Icons.Filled.ArrowCircleDown else Icons.Outlined.ArrowCircleDown,
+                if (downloaded) Icons.Outlined.ArrowCircleDown else Icons.Outlined.ArrowCircleDown,
                 contentDescription = stringResource(
                     if (downloaded) R.string.context_menu_undownload else R.string.context_menu_download,
                 ),
