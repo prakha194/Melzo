@@ -17,7 +17,7 @@ object AccountProviders {
     const val NONE = "none"
 
     /** The choices offered now, in the order shown. Deezer is left out: see the research notes (no documented web player control). */
-    val OFFERED = listOf(SPOTIFY, YTMUSIC, NONE)
+    val OFFERED = listOf(SPOTIFY, NONE)
 
     /** [stored] if it is a choice offered now, else [fallback]. */
     fun normalized(stored: String?, fallback: String = SPOTIFY): String = stored?.takeIf { it in OFFERED } ?: fallback

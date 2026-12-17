@@ -48,7 +48,7 @@ object EnergySettings {
         if (app == null) return
         val next = EnergyState(
             manualSaver = preferences?.getBoolean("manual_saver", false) == true,
-            blackPreference = preferences?.getBoolean("black_background", false) == true,
+            blackPreference = preferences?.getBoolean("black_background", true) ?: true,
             canvasEnabled = preferences?.getBoolean("canvas", true) != false,
         )
         mutableState.value = next

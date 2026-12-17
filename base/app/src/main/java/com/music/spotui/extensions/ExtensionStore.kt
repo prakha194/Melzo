@@ -37,6 +37,12 @@ object ExtensionStore {
      */
     const val OFFICIAL_REPO = "https://raw.githubusercontent.com/prakha194/Melzo-Extension/main/index.json"
 
+    /** Every official index, with the GitHub repository it comes from (its releases are read too). */
+    val OFFICIAL = linkedMapOf(
+        OFFICIAL_REPO to "prakha194/Melzo-Extension",
+        "https://raw.githubusercontent.com/prakha194/Melzo-JioSaavn-Extension/main/index.json" to "prakha194/Melzo-JioSaavn-Extension",
+    )
+
     /** One repository's index: [catalog] once read, [error] if it could not be. */
     data class Repo(val url: String, val catalog: Catalog? = null, val error: String? = null, val loading: Boolean = false)
 
@@ -62,22 +68,73 @@ object ExtensionStore {
             if (now?.loading == true || (!force && now?.catalog != null)) return@forEach
             _repos.value = _repos.value + (url to (now ?: Repo(url)).copy(loading = true, error = null))
             scope.launch {
-                val r = runCatching { Extensions.catalog(url, fresh = force) }
+                val r = runCatching { newestRelease(url, Extensions.catalog(url, fresh = force)) }
                 _repos.value = _repos.value + (url to Repo(url, r.getOrNull() ?: now?.catalog, r.exceptionOrNull()?.let { it.message ?: it.toString() }))
+                if (isOfficial(url) && r.getOrNull() != null) autoInstallOfficial()
             }
         }
+    }
+
+    /**
+     * An official index lists the extension and what it asks for; its **version and package come
+     * from the repository's latest release**, so publishing a release is all it takes — the index
+     * never carries a version number that goes stale.
+     */
+    private fun newestRelease(indexUrl: String, catalog: Catalog): Catalog {
+        val repo = OFFICIAL[indexUrl] ?: return catalog
+        val json = runCatching {
+            java.net.URL("https://api.github.com/repos/$repo/releases/latest")
+                .openConnection().let { it as java.net.HttpURLConnection }
+                .apply { connectTimeout = 8_000; readTimeout = 8_000; setRequestProperty("Accept", "application/vnd.github+json") }
+                .inputStream.bufferedReader().use { it.readText() }
+        }.getOrNull() ?: return catalog
+        val tag = Regex("\"tag_name\"\\s*:\\s*\"([^\"]+)\"").find(json)?.groupValues?.get(1)?.removePrefix("v") ?: return catalog
+        val zip = Regex("\"browser_download_url\"\\s*:\\s*\"([^\"]+extension\\.zip)\"")
+            .find(json)?.groupValues?.get(1) ?: return catalog
+        val size = Regex("\"size\"\\s*:\\s*(\\d+)").find(json)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+        return catalog.copy(extensions = catalog.extensions.map {
+            it.copy(version = tag, url = zip, size = size, sha256 = "")
+        })
     }
 
     /** Every catalogue, the discovered one last (an index, its sha256 checked, wins a tie). */
     fun read(): List<Pair<String, Catalog>> = _repos.value.values.sortedBy { it.url == Discovery.SOURCE }.mapNotNull { r -> r.catalog?.let { r.url to it } }
 
+    /**
+     * Installs the official extensions by itself, once, without a dialog: they are the author's
+     * own, listed by Melzo. Anyone who does not want one removes it from the extensions screen and
+     * it is not put back (the flag is set the first time this runs).
+     */
+    fun autoInstallOfficial() {
+        val prefs = Graph.app.getSharedPreferences("myspoti_prefs", 0)
+        if (prefs.getBoolean("official_autoload", false)) return
+        scope.launch {
+            runCatching {
+                val installed = Extensions.registry.value.extensions.map { it.id }.toSet()
+                val sources = read().filter { isOfficial(it.first) }
+                if (sources.isEmpty()) return@runCatching
+                sources.forEach { (url, catalog) ->
+                    catalog.extensions.firstOrNull { it.id !in installed }?.let { e ->
+                        val (zip, pkg) = Extensions.download(url, e)
+                        Extensions.install(
+                            zip, pkg, Grants.keys(pkg.manifest), url,
+                            Extensions.clashes(pkg.manifest), { true }, noticeAccepted = true,
+                        )
+                        app.myspoti.host.android.Logbook.log("extensions: installed ${e.name} ${e.version} automatically")
+                    }
+                }
+                prefs.edit().putBoolean("official_autoload", true).apply()
+            }.onFailure { app.myspoti.host.android.Logbook.log("extensions: automatic install failed: ${it.message}") }
+        }
+    }
+
     /** The newest listing of [id] across the repositories: (index address, entry). */
     fun entry(id: String): Pair<String, Catalog.Entry>? = Store.newest(read())[id]
 
-    fun isOfficial(url: String) = url == OFFICIAL_REPO
+    fun isOfficial(url: String) = url in OFFICIAL
 
     /** The repositories read: the official one first, then the user's. */
-    fun sources(userUrls: List<String>) = (listOf(OFFICIAL_REPO) + userUrls).distinct()
+    fun sources(userUrls: List<String>) = (OFFICIAL.keys.toList() + userUrls).distinct()
 
     /** The official repository has something to show: until then it is left out of the Store. */
     fun officialShown() = _repos.value[OFFICIAL_REPO]?.catalog?.extensions?.isNotEmpty() == true

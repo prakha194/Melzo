@@ -194,7 +194,9 @@ internal fun InstallPrompt() {
     val newKeys = (plan as? InstallPlan.Update)?.newAsks?.map { it.key }?.toSet().orEmpty()
     val silentUpdate = plan is InstallPlan.Update && !plan.reAsk
     // An update asking nothing new of an extension whose notice was accepted needs no tick.
-    val askRisk = plan !is InstallPlan.NotNewer && (!silentUpdate || m.id !in registry.noticeAccepted)
+    // Official extensions need no risk tick: they are the author's own, listed by Melzo.
+    val official = com.music.spotui.extensions.ExtensionStore.isOfficial(p.source)
+    val askRisk = !official && plan !is InstallPlan.NotNewer && (!silentUpdate || m.id !in registry.noticeAccepted)
     val dismiss = { pending.value = null }
 
     com.music.spotui.ui.components.LookAlertDialog(

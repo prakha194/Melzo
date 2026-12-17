@@ -101,6 +101,32 @@ fun SupportPrompt() {
                         }
                     },
             ) { Text("Buy me a coffee", color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+            // Discord and Telegram, small, on one line: the community is the support.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(top = 10.dp),
+            ) {
+                listOf(
+                    Triple("Discord", Color(0xFF5865F2), "https://discord.gg/Xg8qak4afr"),
+                    Triple("Telegram", Color(0xFF229ED9), "https://t.me/discussion4melzo"),
+                ).forEach { (name, colour, url) ->
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.height(34.dp).clip(RoundedCornerShape(50))
+                            .background(colour).pressable(0.94f) {
+                                close()
+                                runCatching {
+                                    context.startActivity(
+                                        android.content.Intent(
+                                            android.content.Intent.ACTION_VIEW,
+                                            android.net.Uri.parse(url),
+                                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            }.padding(horizontal = 16.dp),
+                    ) { Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                }
+            }
             Text(
                 "No thanks",
                 color = AppText, fontSize = 15.sp, fontWeight = FontWeight.Bold,

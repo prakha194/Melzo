@@ -46,6 +46,9 @@ import kotlinx.coroutines.launch
 private val repo get() = BuildConfig.UPDATE_REPO.ifBlank { "Kirisos-Guna/myspoti" }
 val REPO_URL get() = "https://github.com/prakha194/Spoon"
 const val COFFEE_URL = "https://prakha194.github.io/buy-me-a-coffee/"
+const val TELEGRAM_URL = "https://t.me/discussion4melzo"
+const val DISCORD_URL = "https://discord.gg/Xg8qak4afr"
+const val SITE_URL = "https://prakha194.github.io/Melzo/"
 const val SPONSOR_URL = "https://github.com/sponsors/prakha194"
 
 private fun openUrl(context: Context, url: String) {
@@ -82,18 +85,20 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp))
             Text("Melzo is made by Prashant.", color = AppText, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp))
-            Text("Free and open source, under the GNU GPL v3. Based on Myspoti/Orpheon by kota-zo.",
-                color = AppMuted, fontSize = 12.sp,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp))
             AboutRow("Source code", "github.com/prakha194/Spoon") { openUrl(context, REPO_URL) }
             Text("Your contribution helps keep running Melzo", color = AppMuted, fontSize = 12.sp,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp))
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)
-                    .fillMaxWidth().height(48.dp).clip(RoundedCornerShape(50))
-                    .background(Color(0xFFFFDD00)).pressable(0.96f) { openUrl(context, COFFEE_URL) },
-            ) { Text("Buy developer a coffee", color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+            // One row of small round buttons: a cup, Telegram, Discord, the website.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp),
+            ) {
+                RoundLink(Color(0xFFFFDD00), "Cup", COFFEE_URL) { openUrl(context, it) }
+                RoundLink(Color(0xFF229ED9), "Telegram", TELEGRAM_URL) { openUrl(context, it) }
+                RoundLink(Color(0xFF5865F2), "Discord", DISCORD_URL) { openUrl(context, it) }
+                RoundLink(Color(0xFF2A2A2A), "Site", SITE_URL) { openUrl(context, it) }
+            }
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp)
@@ -101,6 +106,21 @@ fun AboutSheet(onDismiss: () -> Unit) {
                     .background(Color(0xFFEA4AAA)).pressable(0.96f) { openUrl(context, SPONSOR_URL) },
             ) { Text("Sponsor on GitHub", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
         }
+    }
+}
+
+/** A small round link button: a coloured circle with a one-word label, for the row of links. */
+@Composable
+private fun RoundLink(colour: Color, label: String, url: String, open: (String) -> Unit) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(46.dp).clip(RoundedCornerShape(50))
+            .background(colour).pressable(0.9f) { open(url) },
+    ) {
+        Text(
+            label, color = if (colour == Color(0xFFFFDD00) || colour == Color(0xFF229ED9)) Color.Black else Color.White,
+            fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+        )
     }
 }
 
