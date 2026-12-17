@@ -134,7 +134,27 @@ fun ExtensionsScreen(navController: NavController) {
         if (tab == 0) {
             if (registry.repositories.none { !ExtensionStore.isOfficial(it) } && !officialShown) EmptyState()
             var shown = 0
-            storeSources.forEach { url ->
+            // Every official index under ONE heading: they are the same publisher, and two
+            // "Official" sections read as two different stores.
+            val officialUrls = storeSources.filter { ExtensionStore.isOfficial(it) }
+            if (officialUrls.isNotEmpty()) {
+                val merged = officialUrls.mapNotNull { repos[it]?.catalog }.flatMap { it.extensions }
+                val head = repos[officialUrls.first()] ?: ExtensionStore.Repo(officialUrls.first(), loading = true)
+                RepoHeader(
+                    head.copy(url = ExtensionStore.OFFICIAL_REPO, catalog = head.catalog?.copy(extensions = merged)),
+                    onRefresh = { ExtensionStore.refresh(registry.repositories, force = true) },
+                    onRemove = null,
+                )
+                merged.filter { Store.matches(it, query, category) }.forEach { entry ->
+                    shown++
+                    val from = officialUrls.firstOrNull { repos[it]?.catalog?.extensions?.any { e -> e.id == entry.id } == true } ?: officialUrls.first()
+                    StoreRow(from, entry, Store.action(entry, installedCodes[entry.id], appVersion), entry.id in busy, registry,
+                        onOpen = { navController.navigate(rowRoute(entry.id, entry.id in installedCodes)) },
+                        onInstall = { scope.launch { installFromStore(ctx, from, entry) } },
+                        onInstalled = { navController.navigate(installedRoute(entry.id)) })
+                }
+            }
+            storeSources.filterNot { ExtensionStore.isOfficial(it) }.forEach { url ->
                 val repo = repos[url] ?: ExtensionStore.Repo(url, loading = true)
                 RepoHeader(repo, onRefresh = { ExtensionStore.refresh(registry.repositories, force = true) }, onRemove = { Extensions.removeRepository(url) })
                 repo.catalog?.extensions?.filter { Store.matches(it, query, category) }?.forEach { entry ->
@@ -320,7 +340,7 @@ private fun EmptyState() {
 
 /** A repository: its name, address and how much it is trusted; refresh and remove. */
 @Composable
-private fun RepoHeader(repo: ExtensionStore.Repo, onRefresh: () -> Unit, onRemove: () -> Unit) {
+private fun RepoHeader(repo: ExtensionStore.Repo, onRefresh: () -> Unit, onRemove: (() -> Unit)?) {
     val official = ExtensionStore.isOfficial(repo.url)
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -337,7 +357,7 @@ private fun RepoHeader(repo: ExtensionStore.Repo, onRefresh: () -> Unit, onRemov
             }
             if (repo.loading) CircularProgressIndicator(Modifier.padding(12.dp).size(20.dp), color = AppAccent, strokeWidth = 2.dp)
             else IconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, stringResource(R.string.extensions_repository_refresh), tint = AppMuted) }
-            if (!official) IconButton(onClick = onRemove) { Icon(Icons.Default.Delete, stringResource(R.string.extensions_repository_remove), tint = AppMuted) }
+            if (!official) onRemove?.let { rm -> IconButton(onClick = rm) { Icon(Icons.Default.Delete, stringResource(R.string.extensions_repository_remove), tint = AppMuted) } }
         }
         repo.error?.let { Text(stringResource(R.string.extensions_repo_error, it), color = Warning, fontSize = 12.sp) }
         if (repo.catalog?.extensions?.isEmpty() == true) Text(stringResource(R.string.extensions_repo_empty), color = AppMuted, fontSize = 12.sp)

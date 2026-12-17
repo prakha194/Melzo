@@ -269,6 +269,14 @@ class MainActivity : AppCompatActivity() {
             MyspotiRuntime.host.plainSignIn.collect { if (!showingLogin) showLogin() }
         }
 
+        // The extension indexes are read at start, not when the extensions screen is opened: the
+        // official extensions install themselves on the first launch, whether or not that screen
+        // is ever visited.
+        lifecycleScope.launch {
+            kotlinx.coroutines.delay(2_000)
+            runCatching { com.music.spotui.extensions.ExtensionStore.refresh(com.music.spotui.extensions.Extensions.registry.value.repositories) }
+        }
+
         // The sign-in is over the moment the page stops being one: Spotify lands on its own pages
         // (the player, or the account page it serves instead of it). The app used to wait for the
         // player to report ready, so it could stay in the sign-in state showing Spotify's account

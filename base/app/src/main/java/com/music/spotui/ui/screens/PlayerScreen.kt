@@ -819,6 +819,9 @@ private fun ImmersiveStrip(
                     modifier = Modifier.titleMarquee(iterations = 1),
                 )
             }
+            // Download, with the same action the song menu runs: a tap downloads, and a tap on a
+            // downloaded song offers to remove it.
+            DownloadButton(current, size = 26.dp)
             LikeButton(liked = liked, size = 26.dp, onClick = onLike)
         }
         Spacer(modifier = Modifier.height(10.dp))
@@ -1035,6 +1038,64 @@ fun ExplicitBadge(modifier: Modifier = Modifier) {
  * that answers the finger, the glyph centred in it at [size] (a 28 dp target was hard to hit).
  */
 @Composable
+/** The current song's download, beside the heart: downloads, cancels, or offers to remove. */
+@Composable
+private fun DownloadButton(song: com.music.spotui.data.api.SongsModel, size: androidx.compose.ui.unit.Dp = 26.dp) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val key = song.spotifyTrackId
+    var confirmRemove by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val status = com.music.spotui.data.offline.OfflineStore.statusOf(key)
+    val downloaded = status == com.music.spotui.data.offline.OfflineStatus.Done
+    val busy = status == com.music.spotui.data.offline.OfflineStatus.Queued ||
+        status is com.music.spotui.data.offline.OfflineStatus.Downloading
+    androidx.compose.foundation.layout.Box(
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+        modifier = Modifier.size(size + 10.dp).clip(CircleShape).clickable(
+            interactionSource = remember { MutableInteractionSource() }, indication = null,
+        ) {
+            when {
+                busy -> com.music.spotui.data.offline.OfflineDownloader.cancel(key)
+                downloaded -> confirmRemove = true
+                key.isNotBlank() -> com.music.spotui.ui.components.DownloadAsk.start(ctx) { q ->
+                    com.music.spotui.data.offline.OfflineCollections.downloadSong(song, q)
+                }
+            }
+        },
+    ) {
+        if (busy) {
+            androidx.compose.material3.CircularProgressIndicator(
+                modifier = Modifier.size(size), color = Color.White, strokeWidth = 2.dp,
+            )
+        } else {
+            Icon(
+                if (downloaded) Icons.Filled.ArrowCircleDown else Icons.Outlined.ArrowCircleDown,
+                contentDescription = stringResource(
+                    if (downloaded) R.string.context_menu_undownload else R.string.context_menu_download,
+                ),
+                tint = if (downloaded) com.music.spotui.ui.theme.AppAccent else Color.White,
+                modifier = Modifier.size(size),
+            )
+        }
+    }
+    if (confirmRemove) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmRemove = false },
+            containerColor = com.music.spotui.ui.theme.AppSurface,
+            title = { Text(stringResource(R.string.context_menu_undownload), color = Color.White) },
+            text = { Text(song.title, color = Color.White.copy(alpha = 0.8f)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    confirmRemove = false
+                    com.music.spotui.data.offline.OfflineCollections.removeSong(key)
+                }) { Text(stringResource(R.string.context_menu_undownload), color = com.music.spotui.ui.theme.AppAccent) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { confirmRemove = false }) { Text("Cancel", color = Color.White) }
+            },
+        )
+    }
+}
+
 fun LikeButton(liked: Boolean, size: androidx.compose.ui.unit.Dp = 28.dp, touch: androidx.compose.ui.unit.Dp = size, onClick: () -> Unit) {
     // Pop on change (tap or sync), as the official heart/check: shrink, then spring back.
     // Nothing runs on first display, so long lists do not animate while scrolling.
