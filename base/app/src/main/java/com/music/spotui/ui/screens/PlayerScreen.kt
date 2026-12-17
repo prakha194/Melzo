@@ -1042,7 +1042,8 @@ fun ExplicitBadge(modifier: Modifier = Modifier) {
 @Composable
 private fun DownloadButton(size: androidx.compose.ui.unit.Dp = 26.dp) {
     val np = com.music.spotui.di.SongPlayer.nowPlaying.value
-    val song: com.music.spotui.data.entity.SongsModel = com.music.spotui.data.api.Api.songOf(np)
+    val song: com.music.spotui.data.entity.SongsModel =
+        com.music.spotui.di.SongPlayer.songOf(np)
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val key = song.spotifyTrackId
     var confirmRemove by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -1098,6 +1099,7 @@ private fun DownloadButton(size: androidx.compose.ui.unit.Dp = 26.dp) {
     }
 }
 
+@Composable
 fun LikeButton(liked: Boolean, size: androidx.compose.ui.unit.Dp = 28.dp, touch: androidx.compose.ui.unit.Dp = size, onClick: () -> Unit) {
     // Pop on change (tap or sync), as the official heart/check: shrink, then spring back.
     // Nothing runs on first display, so long lists do not animate while scrolling.
