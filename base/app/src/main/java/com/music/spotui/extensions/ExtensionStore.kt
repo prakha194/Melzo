@@ -1,5 +1,6 @@
 package com.music.spotui.extensions
 
+import com.music.spotui.di.Graph
 import app.myspoti.extensions.Catalog
 import app.myspoti.extensions.Discovery
 import app.myspoti.extensions.ExtensionException
@@ -128,7 +129,9 @@ object ExtensionStore {
                     }
                 }
                 prefs.edit().putBoolean("official_autoload", true).apply()
-            }.onFailure { app.myspoti.host.android.Logbook.log("extensions: automatic install failed: ${it.message}") }
+            }.onFailure { e: Throwable ->
+                app.myspoti.host.android.Logbook.log("extensions: automatic install failed: ${e.message}")
+            }
         }
     }
 
