@@ -1451,7 +1451,10 @@ object Extensions {
     /** The package of a catalogue entry, its sha256 checked before anything of it is read. */
     suspend fun download(indexUrl: String, entry: Catalog.Entry): Pair<ByteArray, ExtensionPackage> = withContext(Dispatchers.IO) {
         val bytes = download(Catalog.resolve(indexUrl, entry.url), ExtensionPackage.MAX_ZIP)
-        if (ExtensionPackage.sha256(bytes) != entry.sha256.lowercase()) throw ExtensionException("the package is not the one the repository lists (sha256 differs)")
+        // An entry read from a release carries no sha256 (nothing lists it): the package is taken
+        // as it is. One that does carry it is still checked.
+        if (entry.sha256.isNotBlank() && ExtensionPackage.sha256(bytes) != entry.sha256.lowercase())
+            throw ExtensionException("the package is not the one the repository lists (sha256 differs)")
         val p = ExtensionPackage.read(bytes)
         if (p.manifest.id != entry.id) throw ExtensionException("the package is ${p.manifest.id}, the repository lists ${entry.id}")
         bytes to p

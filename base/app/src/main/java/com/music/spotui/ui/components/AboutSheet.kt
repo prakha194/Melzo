@@ -45,7 +45,7 @@ import com.music.spotui.ui.theme.AppAccent
 import kotlinx.coroutines.launch
 
 private val repo get() = BuildConfig.UPDATE_REPO.ifBlank { "Kirisos-Guna/myspoti" }
-val REPO_URL get() = "https://github.com/prakha194/Spoon"
+val REPO_URL get() = "https://github.com/prakha194/Melzo"
 const val COFFEE_URL = "https://prakha194.github.io/buy-me-a-coffee/"
 const val TELEGRAM_URL = "https://t.me/discussion4melzo"
 const val DISCORD_URL = "https://discord.gg/Xg8qak4afr"
@@ -86,7 +86,6 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp))
             Text("Melzo is made by Prashant.", color = AppText, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp))
-            AboutRow("Source code", "github.com/prakha194/Spoon") { openUrl(context, REPO_URL) }
             Text("Your contribution helps keep running Melzo", color = AppMuted, fontSize = 12.sp,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp))
             // One row of small round buttons: a cup, Telegram, Discord, the website.
@@ -95,10 +94,11 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp),
             ) {
-                RoundLink(Color(0xFFFFDD00), "Cup", COFFEE_URL) { openUrl(context, it) }
-                RoundLink(Color(0xFF229ED9), "Telegram", TELEGRAM_URL) { openUrl(context, it) }
+                RoundLink(Color(0xFF30363D), "GH", REPO_URL) { openUrl(context, it) }
+                RoundLink(Color(0xFFFFDD00), "\u2615", COFFEE_URL) { openUrl(context, it) }
                 RoundLink(Color(0xFF5865F2), "Discord", DISCORD_URL) { openUrl(context, it) }
-                RoundLink(Color(0xFF2A2A2A), "Site", SITE_URL) { openUrl(context, it) }
+                RoundLink(Color(0xFF229ED9), "Telegram", TELEGRAM_URL) { openUrl(context, it) }
+                RoundLink(Color(0xFF2A2A2A), "\uD83C\uDF10", SITE_URL) { openUrl(context, it) }
             }
             Box(
                 contentAlignment = Alignment.Center,

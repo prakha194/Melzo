@@ -99,7 +99,17 @@ object ExtensionStore {
     }
 
     /** Every catalogue, the discovered one last (an index, its sha256 checked, wins a tie). */
-    fun read(): List<Pair<String, Catalog>> = _repos.value.values.sortedBy { it.url == Discovery.SOURCE }.mapNotNull { r -> r.catalog?.let { r.url to it } }
+    fun read(): List<Pair<String, Catalog>> {
+        val all = _repos.value.values.sortedBy { it.url == Discovery.SOURCE }.mapNotNull { r -> r.catalog?.let { r.url to it } }
+        // One "Melzo extensions" section: every official index is merged into the first one.
+        val official = all.filter { isOfficial(it.first) }
+        if (official.size <= 1) return all
+        val merged = Catalog(
+            name = official.first().second.name,
+            extensions = official.flatMap { it.second.extensions },
+        )
+        return listOf(OFFICIAL_REPO to merged) + all.filterNot { isOfficial(it.first) }
+    }
 
     /**
      * Installs the official extensions by itself, once, without a dialog: they are the author's

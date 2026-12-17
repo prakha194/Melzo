@@ -88,21 +88,6 @@ fun SupportPrompt() {
                 color = AppMuted, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 10.dp),
             )
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.padding(top = 20.dp).fillMaxWidth().height(46.dp)
-                    .clip(RoundedCornerShape(50)).background(AppAccent).pressable(0.96f) {
-                        close()
-                        runCatching {
-                            context.startActivity(
-                                android.content.Intent(
-                                    android.content.Intent.ACTION_VIEW,
-                                    android.net.Uri.parse(COFFEE_URL),
-                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
-                            )
-                        }
-                    },
-            ) { Text("Buy me a coffee", color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
             // Discord and Telegram, small, on one line: the community is the support.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -111,6 +96,7 @@ fun SupportPrompt() {
                 listOf(
                     Triple("Discord", Color(0xFF5865F2), "https://discord.gg/Xg8qak4afr"),
                     Triple("Telegram", Color(0xFF229ED9), "https://t.me/discussion4melzo"),
+                    Triple("\U0001F310", Color(0xFF2A2A2A), "https://prakha194.github.io/Melzo/"),
                 ).forEach { (name, colour, url) ->
                     Box(
                         contentAlignment = Alignment.Center,
