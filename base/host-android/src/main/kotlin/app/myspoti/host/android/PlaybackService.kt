@@ -137,6 +137,7 @@ interface MediaLibrary {
 class PlaybackService : MediaBrowserServiceCompat() {
     private lateinit var session: MediaSessionCompat
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var foreground = false
     private var lastCoverUrl: String? = null
     private var cover: Bitmap? = null
@@ -254,7 +255,19 @@ class PlaybackService : MediaBrowserServiceCompat() {
         Logbook.log("media session: $name")
         if (wake) ensureStarted()
         val c = controls
-        if (c == null) android.util.Log.w("Myspoti", "media session: $name dropped, the player is not attached yet") else c.run()
+        if (c == null) {
+            // The player is not attached yet (just after the app opened, or while only the web
+            // player runs): start it and run the command a moment later, once it is.
+            android.util.Log.w("Myspoti", "media session: $name waited for the player")
+            ensureStarted()
+            mainHandler.postDelayed({
+                val late = controls
+                if (late == null) Logbook.log("media session: $name dropped, no player after waiting")
+                else late.run()
+            }, 600)
+            return
+        }
+        c.run()
     }
 
     /** A transport command from the system: on a podcast episode the earbuds skip 15 s (see [HeadsetButtons]). */

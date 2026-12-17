@@ -18,14 +18,29 @@ import java.io.File
 object AppStorage {
     private const val PREFS = "myspoti_prefs"
     private const val KEY_MEDIA_MB = "media_cache_mb"
-    private const val MEDIA_DEFAULT_MB = 3072
+    private const val MEDIA_DEFAULT_MB = 256
 
     /**
      * The sizes offered for the media cache, in MB. 256 MB unless chosen: it holds the songs the
      * extensions stream (the next one read whole ahead), and a lossless song is 30 to 40 MB.
      */
-    /** Cache sizes, in MB; 0 is unlimited. Songs and Canvas clips share this cache. */
-    val MEDIA_CACHE_CHOICES = listOf(1024, 3072, 5120, 0)
+    /** Canvas clips, covers and images. Songs have their own cache, see [SONG_CACHE_CHOICES]. */
+    val MEDIA_CACHE_CHOICES = listOf(64, 256, 512, 1024)
+
+    /** The song cache's sizes, in MB; 0 is unlimited. */
+    val SONG_CACHE_CHOICES = listOf(1024, 3072, 5120, 0)
+
+    /** The song cache's size as chosen, in MB (0: unlimited). */
+    var songCacheMb by mutableStateOf(
+        Graph.app.getSharedPreferences(PREFS, 0).getInt("song_cache_mb", 3072).takeIf { it in SONG_CACHE_CHOICES } ?: 3072)
+        private set
+
+    fun chooseSongCacheMb(mb: Int) {
+        songCacheMb = mb
+        Graph.app.getSharedPreferences(PREFS, 0).edit().putInt("song_cache_mb", mb).apply()
+    }
+
+    fun songCacheLimit(): Long = if (songCacheMb <= 0) 512L * 1024 * 1024 * 1024 else songCacheMb * 1024L * 1024
 
     /** The media cache's size as chosen, in MB (Compose state). */
     var mediaCacheMb by mutableStateOf(
@@ -42,11 +57,7 @@ object AppStorage {
     }
 
     /** The media cache's limit in bytes, read once when the cache is opened. */
-    fun mediaCacheLimit(): Long {
-        val mb = mediaCacheMb.also { mediaCacheMbOpen = it }
-        // 0: no ceiling the phone can reach (an evictor with a huge budget keeps everything it can).
-        return if (mb <= 0) 512L * 1024 * 1024 * 1024 else mb * 1024L * 1024
-    }
+    fun mediaCacheLimit(): Long = mediaCacheMb.also { mediaCacheMbOpen = it } * 1024L * 1024
 
     /** True when the chosen network policy allows filling the cache right now. */
     fun cacheAllowedNow(): Boolean {

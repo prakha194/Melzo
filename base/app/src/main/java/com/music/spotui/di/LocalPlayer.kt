@@ -383,8 +383,25 @@ object LocalPlayer {
                 // the network drops meanwhile, airplane mode included (reported: the song after
                 // skipped a few seconds into a flight).
                 if (cheap && isActive && !com.music.spotui.data.DataSaver.active &&
-                    com.music.spotui.data.AppStorage.cacheAllowedNow())
+                    com.music.spotui.data.AppStorage.cacheAllowedNow()) {
                     com.music.spotui.data.offline.ExtStreamCache.cacheAhead(Graph.app, uri) { isActive }
+                    // The two after it too, in order: a skip lands on a song already here.
+                    var aheadIndex = i + 1
+                    var done = 0
+                    while (done < 2 && aheadIndex < p.mediaItemCount && isActive) {
+                        val nextUri = p.getMediaItemAt(aheadIndex).localConfiguration?.uri
+                        if (nextUri != null && nextUri.scheme == com.music.spotui.extensions.ExtensionAudio.SCHEME) {
+                            val resolved = runCatching {
+                                com.music.spotui.extensions.ExtensionAudio.resolve(nextUri, ahead = true)
+                            }.getOrNull()
+                            if (resolved != null && resolved.manifest == null && isActive) {
+                                com.music.spotui.data.offline.ExtStreamCache.cacheAhead(Graph.app, nextUri) { isActive }
+                                done++
+                            }
+                        }
+                        aheadIndex++
+                    }
+                }
             }
         }
     }

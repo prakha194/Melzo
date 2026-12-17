@@ -21,10 +21,25 @@ import com.music.spotui.extensions.ExtensionAudio
  */
 @OptIn(UnstableApi::class)
 object ExtStreamCache {
+    @Volatile private var cache: androidx.media3.datasource.cache.SimpleCache? = null
+
+    /** The song cache: its own folder and its own limit (Settings > Downloads > Song cache). */
+    @OptIn(UnstableApi::class)
+    fun songCache(context: Context): androidx.media3.datasource.cache.SimpleCache =
+        cache ?: synchronized(this) {
+            cache ?: androidx.media3.datasource.cache.SimpleCache(
+                java.io.File(context.cacheDir, "songs"),
+                androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor(
+                    com.music.spotui.data.AppStorage.songCacheLimit()),
+                androidx.media3.database.StandaloneDatabaseProvider(context),
+            ).also { cache = it }
+        }
+
     private fun key(uri: Uri) = key(uri.lastPathSegment.orEmpty())
 
     private fun cached(context: Context): CacheDataSource.Factory = CacheDataSource.Factory()
-        .setCache(SongPlayer.mediaCache(context.applicationContext))
+        // Its own cache, apart from the Canvas/covers one: the two limits never fight.
+        .setCache(songCache(context.applicationContext))
         .setUpstreamDataSourceFactory(OfflineCrypto.Factory(context))
         .setCacheKeyFactory { spec -> key(spec.uri) }
         // A cache that fails (full storage) never stops the song: it is read from the network.
@@ -109,7 +124,7 @@ object ExtStreamCache {
      */
     fun cacheAhead(context: Context, uri: Uri, keepGoing: () -> Boolean) {
         if (uri.scheme != ExtensionAudio.SCHEME) return
-        val cap = com.music.spotui.data.AppStorage.mediaCacheLimit() / 2
+        val cap = com.music.spotui.data.AppStorage.songCacheLimit() / 2
         val spec = DataSpec.Builder().setUri(uri).setLength(cap).build()
         val writer = CacheWriter(cached(context).createDataSource(), spec, null) { _, _, _ -> }
         val watch = Thread {

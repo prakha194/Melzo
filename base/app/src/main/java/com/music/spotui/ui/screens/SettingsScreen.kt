@@ -1159,12 +1159,28 @@ private fun StorageRows() {
                 )
             }
         }
-        // Which networks the cache may fill on: both by default.
+    }
+    // Songs have their own cache, apart from the Canvas and covers one above.
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
+        Text("Song cache", color = AppText, fontSize = 16.sp)
         Text(
-            "Fill the cache on",
-            color = AppText, fontSize = 14.sp, modifier = Modifier.padding(top = 14.dp),
+            "Songs an extension streams, kept on this phone: they play again from here, and the next ones are fetched while you listen.",
+            color = AppMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp),
         )
-        Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+        Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
+            for (mb in storage.SONG_CACHE_CHOICES) {
+                val selected = storage.songCacheMb == mb
+                Text(
+                    cacheSizeLabel(mb),
+                    color = if (selected) Color.Black else AppText, fontSize = 14.sp,
+                    modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                        .background(if (selected) com.music.spotui.ui.theme.AppAccent else tone(0xFF2A2A2A))
+                        .clickable { storage.chooseSongCacheMb(mb) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
+        }
+        Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
             for ((key, label) in listOf("both" to "Wi-Fi and data", "wifi" to "Wi-Fi only", "mobile" to "Data only")) {
                 val selected = storage.cacheNetwork == key
                 Text(
