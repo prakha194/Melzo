@@ -29,8 +29,9 @@ object ExtStreamCache {
         cache ?: synchronized(this) {
             cache ?: androidx.media3.datasource.cache.SimpleCache(
                 java.io.File(context.cacheDir, "songs"),
-                androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor(
-                    com.music.spotui.data.AppStorage.songCacheLimit()),
+                // Nothing is evicted to make room: when the cache is full, songs stop being kept
+                // and the current one streams from the network. Clear cache is what frees space.
+                androidx.media3.datasource.cache.NoOpCacheEvictor(),
                 androidx.media3.database.StandaloneDatabaseProvider(context),
             ).also { cache = it }
         }
@@ -124,6 +125,12 @@ object ExtStreamCache {
      */
     fun cacheAhead(context: Context, uri: Uri, keepGoing: () -> Boolean) {
         if (uri.scheme != ExtensionAudio.SCHEME) return
+        // Full: nothing more is kept until the user clears it.
+        val cache = songCache(context)
+        if (cache.cacheSpace >= com.music.spotui.data.AppStorage.songCacheLimit()) {
+            com.music.spotui.data.AppStorage.songCacheFull = true
+            return
+        }
         val cap = com.music.spotui.data.AppStorage.songCacheLimit() / 2
         val spec = DataSpec.Builder().setUri(uri).setLength(cap).build()
         val writer = CacheWriter(cached(context).createDataSource(), spec, null) { _, _, _ -> }

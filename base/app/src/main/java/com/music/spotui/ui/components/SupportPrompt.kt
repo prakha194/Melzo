@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -112,7 +113,17 @@ fun SupportPrompt() {
                                     )
                                 }
                             }.padding(horizontal = 16.dp),
-                    ) { Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                    ) {
+                        when (name) {
+                            "Discord" -> androidx.compose.foundation.Image(
+                                painter = androidx.compose.ui.res.painterResource(com.music.spotui.R.drawable.ic_brand_discord),
+                                contentDescription = name,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            "Telegram" -> Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            else -> Text(name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
             Text(

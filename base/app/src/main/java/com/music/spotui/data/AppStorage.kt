@@ -40,6 +40,13 @@ object AppStorage {
         Graph.app.getSharedPreferences(PREFS, 0).edit().putInt("song_cache_mb", mb).apply()
     }
 
+    /** True once the song cache reached its limit and stopped keeping songs. */
+    var songCacheFull by mutableStateOf(false)
+
+    /** Bytes the song cache takes, and its limit. */
+    fun songCacheBytes(context: android.content.Context): Long =
+        runCatching { size(File(context.cacheDir, "songs")) }.getOrDefault(0L)
+
     fun songCacheLimit(): Long = if (songCacheMb <= 0) 512L * 1024 * 1024 * 1024 else songCacheMb * 1024L * 1024
 
     /** The media cache's size as chosen, in MB (Compose state). */

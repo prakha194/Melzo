@@ -1180,6 +1180,12 @@ private fun StorageRows() {
                 )
             }
         }
+        Text(
+            android.text.format.Formatter.formatShortFileSize(ctx, storage.songCacheBytes(ctx)) +
+                if (storage.songCacheMb > 0) " of " + cacheSizeLabel(storage.songCacheMb) else "" +
+                if (storage.songCacheFull) "  ·  full, nothing new is kept" else "",
+            color = AppMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp),
+        )
         Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
             for ((key, label) in listOf("both" to "Wi-Fi and data", "wifi" to "Wi-Fi only", "mobile" to "Data only")) {
                 val selected = storage.cacheNetwork == key

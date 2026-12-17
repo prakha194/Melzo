@@ -122,11 +122,17 @@ private fun RoundLink(
         modifier = Modifier.size(46.dp).clip(RoundedCornerShape(50))
             .background(colour).pressable(0.9f) { open(url) },
     ) {
-        if (icon != null) {
+        if (label == "Discord") {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_brand_discord),
+                contentDescription = label,
+                modifier = Modifier.size(26.dp),
+            )
+        } else if (icon != null) {
             Icon(
                 icon, contentDescription = label, tint = Color.White,
                 // Discord's mark is wide: a size down keeps it from touching the circle's edge.
-                modifier = Modifier.size(if (label == "Discord") 30.dp else 26.dp),
+                modifier = Modifier.size(26.dp),
             )
         } else {
             Text(
