@@ -1041,7 +1041,8 @@ fun ExplicitBadge(modifier: Modifier = Modifier) {
 /** The current song's download, beside the heart: downloads, cancels, or offers to remove. */
 @Composable
 private fun DownloadButton(size: androidx.compose.ui.unit.Dp = 26.dp) {
-    val song: com.music.spotui.data.entity.SongsModel = com.music.spotui.di.SongPlayer.nowPlaying.value
+    val np = com.music.spotui.di.SongPlayer.nowPlaying.value
+    val song: com.music.spotui.data.entity.SongsModel = com.music.spotui.data.api.Api.songOf(np)
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val key = song.spotifyTrackId
     var confirmRemove by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -1081,7 +1082,7 @@ private fun DownloadButton(size: androidx.compose.ui.unit.Dp = 26.dp) {
     if (confirmRemove) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmRemove = false },
-            containerColor = com.music.spotui.ui.theme.AppSurface,
+            containerColor = Color(0xFF242424),
             title = { Text(stringResource(R.string.context_menu_undownload), color = Color.White) },
             text = { Text(song.title, color = Color.White.copy(alpha = 0.8f)) },
             confirmButton = {
