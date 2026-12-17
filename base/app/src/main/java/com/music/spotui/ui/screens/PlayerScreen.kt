@@ -1041,9 +1041,10 @@ fun ExplicitBadge(modifier: Modifier = Modifier) {
 /** The current song's download, beside the heart: downloads, cancels, or offers to remove. */
 @Composable
 private fun DownloadButton(size: androidx.compose.ui.unit.Dp = 26.dp) {
-    val np = com.music.spotui.di.SongPlayer.nowPlaying.value
-    val song: com.music.spotui.data.entity.SongsModel =
-        com.music.spotui.di.SongPlayer.songOf(np)
+    // The same song the overflow menu acts on.
+    val vm: com.music.spotui.ui.viewmodel.PlayerViewModel =
+        androidx.lifecycle.viewmodel.compose.viewModel()
+    val song: com.music.spotui.data.entity.SongsModel = nowPlayingSong(vm)
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val key = song.spotifyTrackId
     var confirmRemove by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
