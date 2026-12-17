@@ -251,7 +251,7 @@ class PlaybackService : MediaBrowserServiceCompat() {
     }
 
     /** Runs a system command on the app's player; a command with nobody to take it is logged, not lost silently. */
-    private inline fun command(name: String, wake: Boolean = true, run: PlaybackControls.() -> Unit) {
+    private inline fun command(name: String, wake: Boolean = true, crossinline run: PlaybackControls.() -> Unit) {
         Logbook.log("media session: $name")
         if (wake) ensureStarted()
         val c = controls
