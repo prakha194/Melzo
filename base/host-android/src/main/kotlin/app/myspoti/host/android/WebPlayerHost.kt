@@ -774,8 +774,10 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             loadWithOverviewMode = true
             useWideViewPort = true
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            // The phone-number step of Spotify's sign-in opens a window of its own; with windows
+            // refused the Continue button answered nothing at all.
             javaScriptCanOpenWindowsAutomatically = true
-            setSupportMultipleWindows(false)
+            setSupportMultipleWindows(true)
             val ownAgent = runCatching { WebSettings.getDefaultUserAgent(ctx) }.getOrNull()
             if (ownAgent != null) userAgentString = ownAgent
             say0("user agent: ${userAgentString.take(90)}")
@@ -840,6 +842,26 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             runCatching { android.util.Log.d("MelzoSpotify", line) }
         }
         w.webChromeClient = object : WebChromeClient() {
+            override fun onCreateWindow(
+                view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message,
+            ): Boolean {
+                // The page asked for a window (Spotify's phone step does): a throwaway WebView takes
+                // the request and hands every address it loads back to this view, so the step runs
+                // here instead of nowhere.
+                val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
+                val popup = WebView(view.context)
+                popup.webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
+                        say0("window url: ${Logbook.noQuery(r.url.toString())}")
+                        w.loadUrl(r.url.toString())
+                        return true
+                    }
+                }
+                transport.webView = popup
+                resultMsg.sendToTarget()
+                return true
+            }
+
             override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
                 if (m.messageLevel() != android.webkit.ConsoleMessage.MessageLevel.LOG)
                     say("console ${m.messageLevel()}: ${m.message()} (${m.sourceId()}:${m.lineNumber()})")
