@@ -96,7 +96,7 @@ fun SupportPrompt() {
                 listOf(
                     Triple("Discord", Color(0xFF5865F2), "https://discord.gg/Xg8qak4afr"),
                     Triple("Telegram", Color(0xFF229ED9), "https://t.me/discussion4melzo"),
-                    Triple("\U0001F310", Color(0xFF2A2A2A), "https://prakha194.github.io/Melzo/"),
+                    Triple("\uD83C\uDF10", Color(0xFF2A2A2A), "https://prakha194.github.io/Melzo/"),
                 ).forEach { (name, colour, url) ->
                     Box(
                         contentAlignment = Alignment.Center,
