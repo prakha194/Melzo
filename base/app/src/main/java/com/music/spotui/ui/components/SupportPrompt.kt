@@ -116,7 +116,7 @@ fun SupportPrompt() {
                     ) {
                         when (name) {
                             "Discord" -> androidx.compose.foundation.Image(
-                                painter = androidx.compose.ui.res.painterResource(com.music.spotui.R.drawable.ic_brand_discord),
+                                painter = androidx.compose.ui.res.painterResource(app.myspoti.engine.R.drawable.ic_brand_discord),
                                 contentDescription = name,
                                 modifier = Modifier.size(16.dp),
                             )
