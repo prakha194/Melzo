@@ -810,8 +810,10 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             if (signInView == null) return
             val earned = runCatching { jar.getCookie("https://accounts.spotify.com") }.getOrNull().orEmpty() +
                 runCatching { jar.getCookie("https://open.spotify.com") }.getOrNull().orEmpty()
-            val dc = earned.split(';').map { it.trim() }.firstOrNull { it.startsWith("sp_dc=") } ?: return
-            say0("signed in ($why): sp_dc found, on the player's own profile")
+            val dc = earned.split(';').map { it.trim() }.firstOrNull { it.startsWith("sp_dc=") }
+            val onPlayer = why.contains("open.spotify.com") || why.contains("www.spotify.com")
+            if (dc == null && !onPlayer) return
+            say0(if (dc != null) "signed in ($why): sp_dc found" else "signed in ($why): the player page is up, no cookie read")
             jar.flush()
             signInView?.let { v ->
                 runCatching { (v.parent as? ViewGroup)?.removeView(v) }
@@ -850,6 +852,7 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
                 // here instead of nowhere.
                 val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
                 val popup = WebView(view.context)
+                useProfile(popup)
                 popup.webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                         say0("window url: ${Logbook.noQuery(r.url.toString())}")

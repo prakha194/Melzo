@@ -279,8 +279,16 @@ private fun AccountStep(onNext: () -> Unit, beforeSignIn: Boolean = false) {
                 // The listen mirror, offered with the provider it counts on (off unless ticked).
                 if (selected && id != app.myspoti.api.account.AccountProviders.NONE) {
                     val mirror = com.music.spotui.data.preferences.ConnectMirrorPref
-                    // Left off: mirrored playback is what repeated songs, swallowed skips and
-                    // paused playback on some accounts. It stays a switch for whoever wants it.
+                    // Ticked by default for a Spotify account, once: the user's later choice wins.
+                    androidx.compose.runtime.LaunchedEffect(id) {
+                        val p = context.getSharedPreferences("myspoti_prefs", 0)
+                        if (id == app.myspoti.api.account.AccountProviders.SPOTIFY &&
+                            !p.getBoolean("mirror_setup_default", false)
+                        ) {
+                            p.edit().putBoolean("mirror_setup_default", true).apply()
+                            mirror.set(context, true)
+                        }
+                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clickable { mirror.set(context, !mirror.on) },

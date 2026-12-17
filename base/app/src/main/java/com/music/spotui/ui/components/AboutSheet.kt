@@ -99,7 +99,7 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 RoundLink(Color(0xFFFFDD00), "\u2615", COFFEE_URL) { openUrl(context, it) }
                 RoundLink(Color(0xFF5865F2), "Discord", DISCORD_URL, BrandIcons.Discord) { openUrl(context, it) }
                 RoundLink(Color(0xFF229ED9), "Telegram", TELEGRAM_URL, BrandIcons.Telegram) { openUrl(context, it) }
-                RoundLink(Color(0xFF2A2A2A), "\uD83C\uDF10", SITE_URL) { openUrl(context, it) }
+                RoundLink(Color(0xFF111111), "\uD83C\uDF10", SITE_URL) { openUrl(context, it) }
             }
             Box(
                 contentAlignment = Alignment.Center,
@@ -123,11 +123,15 @@ private fun RoundLink(
             .background(colour).pressable(0.9f) { open(url) },
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(24.dp))
+            Icon(
+                icon, contentDescription = label, tint = Color.White,
+                // Discord's mark is wide: a size down keeps it from touching the circle's edge.
+                modifier = Modifier.size(if (label == "Discord") 21.dp else 26.dp),
+            )
         } else {
             Text(
                 label, color = if (colour == Color(0xFFFFDD00) || colour == Color(0xFF229ED9)) Color.Black else Color.White,
-                fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                fontSize = if (label.length <= 2) 22.sp else 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             )
         }
     }
