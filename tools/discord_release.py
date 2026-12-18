@@ -8,6 +8,8 @@ env:   DISCORD_WEBHOOK_URL (required unless --dry-run), GITHUB_TOKEN (optional, 
 import json
 import os
 import sys
+import subprocess
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime
@@ -93,13 +95,32 @@ def send_telegram(text):
         method="POST",
         headers={"Content-Type": "application/json", "User-Agent": "melzo-release-bot"},
     )
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            print(f"Posted to Telegram ({r.status}).")
-    except urllib.error.HTTPError as e:
-        print(f"Telegram refused it: {e.code} {e.read().decode(errors='replace')[:200]}")
-    except Exception as e:
-        print(f"Telegram failed: {e}")
+    # The runner's route to Telegram occasionally resets; retry, then fall back to curl.
+    last = ""
+    for attempt in range(1, 4):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as r:
+                print(f"Posted to Telegram ({r.status}).")
+                return
+        except urllib.error.HTTPError as e:
+            print(f"Telegram refused it: {e.code} {e.read().decode(errors='replace')[:200]}")
+            return
+        except Exception as e:
+            last = str(e)
+            print(f"Telegram attempt {attempt} failed: {e}")
+            time.sleep(2 * attempt)
+
+    print("Trying Telegram through curl...")
+    done = subprocess.run(
+        ["curl", "-sS", "-m", "30", "-X", "POST",
+         f"https://api.telegram.org/bot{token}/sendMessage",
+         "-H", "Content-Type: application/json",
+         "-d", json.dumps({"chat_id": chat, "text": text})],
+        capture_output=True, text=True)
+    if done.returncode == 0 and '"ok":true' in done.stdout:
+        print("Posted to Telegram (curl).")
+    else:
+        print(f"Telegram failed: {last} | curl: {done.stderr.strip()[:160]} {done.stdout.strip()[:160]}")
 
 
 if __name__ == "__main__":
