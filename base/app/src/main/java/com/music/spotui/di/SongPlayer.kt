@@ -152,6 +152,40 @@ object SongPlayer {
     @Volatile private var wantPlayingUntil = 0L
     @Volatile private var wantPausedUntil = 0L
 
+    /** True when the last play/pause was the user's own. */
+    @Volatile private var userPaused = false
+
+    /** Set by the watchdog once a song has been resumed twice: a third time is not tried. */
+    @Volatile private var resumedTimes = 0
+
+    /**
+     * A song that stops without being asked to — the web player losing its state, a stream that
+     * ended early — is started again. Only after a pause the user made does it stay stopped.
+     */
+    private fun keepPlaying() {
+        if (userPaused || routing) return
+        val np = _nowPlaying.value
+        if (np.uri.isBlank()) return
+        if (isPlaying() || bufferingState.value) { resumedTimes = 0; return }
+        if (LocalPlayer.active.value) {
+            if (LocalPlayer.current()?.uri.isNullOrBlank()) return
+        }
+        if (resumedTimes >= 2) return
+        resumedTimes++
+        app.myspoti.host.android.Logbook.log("player: it stopped on its own, starting it again (#$resumedTimes)")
+        play(by = "auto-resume")
+    }
+
+    init {
+        // Every five seconds: a stop nobody asked for is undone (see keepPlaying).
+        runCatching {
+            scope.launch {
+                kotlinx.coroutines.delay(10_000)
+                while (true) { kotlinx.coroutines.delay(5_000); runCatching { keepPlaying() } }
+            }
+        }
+    }
+
     private fun intendPlaying() { wantPlayingUntil = SystemClock.elapsedRealtime() + 4000; wantPausedUntil = 0; reconcileAfter(intentEnded, 4000) }
     private fun intendPaused() { wantPausedUntil = SystemClock.elapsedRealtime() + 1500; wantPlayingUntil = 0; reconcileAfter(intentEnded, 1500) }
 
@@ -1871,6 +1905,7 @@ object SongPlayer {
 
     /** [by]: who asked, for the diagnostic (the app's screens, the media session, an extension...). */
     fun play(by: String = "user") {
+        if (by != BY_CALL) userPaused = false
         app.myspoti.host.android.Logbook.log("play asked by $by")
         if (by != BY_CALL) callPause.userActed()
         userActed()
@@ -1924,6 +1959,8 @@ object SongPlayer {
     }
 
     fun pause(by: String = "user") {
+        // A pause by the user is respected; a stop nobody asked for is resumed (see keepPlaying).
+        if (by != BY_CALL) userPaused = true
         if (by != BY_CALL) callPause.userActed()
         app.myspoti.host.android.Logbook.log("pause asked by $by")
         userActed()
