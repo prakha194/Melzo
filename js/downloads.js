@@ -34,6 +34,7 @@
     paint('ext-dl', 'Melzo-Extension');
     paint('ext-dl-page', 'Melzo-Extension');
     paint('ext-dl-jio', 'Melzo-JioSaavn-Extension');
+    paint('ext-dl-upgrade', 'melzo--upgrade');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
