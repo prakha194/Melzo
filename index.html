@@ -39,7 +39,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
 
 <script type="application/ld+json">
 {
@@ -317,19 +317,22 @@
   <section>
     <div class="wrap">
       <div class="ext">
-        <img src="img/icon.png" alt="Melzo - Spotify Pro extension icon" width="92" height="92">
+        <div class="ext-icons">
+          <img src="https://raw.githubusercontent.com/prakha194/Melzo-Extension/main/icon.png" alt="Melzo - Spotify Pro extension" width="54" height="54">
+          <img src="https://raw.githubusercontent.com/prakha194/Melzo-JioSaavn-Extension/main/icon.png" alt="Melzo - JioSaavn extension" width="54" height="54">
+          <img src="https://raw.githubusercontent.com/prakha194/melzo--upgrade/main/icon.png" alt="Melzo Upgrade extension" width="54" height="54">
+        </div>
         <div>
-          <h2>Melzo - Spotify Pro extension</h2>
-          <p>Adds YouTube Music as an audio source: it searches in the song's own language, picks the official recording, and lets Melzo download it for offline play. Install it once from the extension store inside the app.</p>
-          <div class="pill-row" style="margin-bottom:16px">
+          <h2>Melzo extensions</h2>
+          <p>Small add-ons that give Melzo an audio source beyond Spotify: YouTube Music, JioSaavn and more. Install one from the store inside the app and it plays and downloads like any other track.</p>
+          <div class="pill-row" style="margin-bottom:12px">
             <span class="pill">Audio source</span>
-            <span class="pill">Downloads</span>
-            <span class="pill">Multilingual search</span>
-            <span class="pill">v1.0.6</span>
-            <span class="pill"><span id="ext-dl">…</span> downloads</span>
+            <span class="pill">Download source</span>
+            <span class="pill"><span id="ext-dl-total">...</span> downloads</span>
           </div>
           <a class="btn btn-ghost" href="extensions.html">How to install the extension</a>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -424,7 +427,7 @@
   </div>
 </footer>
 
-<script src="js/downloads.js?v=3" defer></script>
+<script src="js/downloads.js?v=4" defer></script>
 <script src="js/main.js?v=8" defer></script>
 </body>
 </html>

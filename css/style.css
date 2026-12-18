@@ -902,3 +902,22 @@ section[id] { scroll-margin-top: 84px; }
   transition: transform .2s ease;
 }
 .feature-more[aria-expanded="true"]::after { transform: rotate(-135deg) translateY(-2px); }
+
+/* extension box: three icons stacked in the left column */
+.ext-icons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.ext-icons img {
+  width: 54px;
+  height: 54px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: #000;
+}
+@media (max-width: 700px) {
+  .ext-icons { gap: 6px; }
+  .ext-icons img { width: 46px; height: 46px; border-radius: 11px; }
+}

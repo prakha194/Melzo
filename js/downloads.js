@@ -29,12 +29,26 @@
       try { localStorage.setItem(key, JSON.stringify({ n: n, t: Date.now() })); } catch (e) {}
     }).catch(function () { if (!el.textContent) el.textContent = ''; });
   }
+  function paintSum(id, repos) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var key = 'melzo_dl_sum_' + repos.length, cached = null;
+    try { cached = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+    if (cached && Date.now() - cached.t < 6 * 3600 * 1000) { el.textContent = fmt(cached.n) + '+'; return; }
+    Promise.all(repos.map(total)).then(function (ns) {
+      var n = ns.reduce(function (a, b) { return a + b; }, 0);
+      el.textContent = fmt(n) + '+';
+      try { localStorage.setItem(key, JSON.stringify({ n: n, t: Date.now() })); } catch (e) {}
+    }).catch(function () {});
+  }
+
   function run() {
     paint('dl-total', 'Melzo');
     paint('ext-dl', 'Melzo-Extension');
     paint('ext-dl-page', 'Melzo-Extension');
     paint('ext-dl-jio', 'Melzo-JioSaavn-Extension');
     paint('ext-dl-upgrade', 'melzo--upgrade');
+    paintSum('ext-dl-total', ['Melzo-Extension', 'Melzo-JioSaavn-Extension', 'melzo--upgrade']);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
