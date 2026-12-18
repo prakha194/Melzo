@@ -8,6 +8,7 @@ env:   DISCORD_WEBHOOK_URL (required unless --dry-run), GITHUB_TOKEN (optional, 
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime
 
@@ -74,6 +75,31 @@ def main():
     )
     with urllib.request.urlopen(req, timeout=20) as r:
         print(f"Posted {release['tag_name']} to Discord ({r.status}).")
+
+    send_telegram(data["content"])
+
+
+def send_telegram(text):
+    """Same three lines to a Telegram group, when the two secrets are set."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat:
+        print("Telegram not configured: skipped.")
+        return
+    body = json.dumps({"chat_id": chat, "text": text, "disable_web_page_preview": False}).encode()
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        data=body,
+        method="POST",
+        headers={"Content-Type": "application/json", "User-Agent": "melzo-release-bot"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            print(f"Posted to Telegram ({r.status}).")
+    except urllib.error.HTTPError as e:
+        print(f"Telegram refused it: {e.code} {e.read().decode(errors='replace')[:200]}")
+    except Exception as e:
+        print(f"Telegram failed: {e}")
 
 
 if __name__ == "__main__":
