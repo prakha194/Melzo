@@ -168,7 +168,8 @@ object SongPlayer {
         if (np.uri.isBlank()) return
         if (isPlaying() || bufferingState.value) { resumedTimes = 0; return }
         if (LocalPlayer.active.value) {
-            if (LocalPlayer.current()?.uri.isNullOrBlank()) return
+            val currentUri = LocalPlayer.current()?.uri
+            if (currentUri == null || currentUri.toString().isBlank()) return
         }
         if (resumedTimes >= 2) return
         resumedTimes++
