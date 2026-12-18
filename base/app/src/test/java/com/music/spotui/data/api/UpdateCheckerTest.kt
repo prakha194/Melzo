@@ -42,9 +42,9 @@ class UpdateCheckerTest {
             {"name":"Orpheon-2.5.0-universal.apk","browser_download_url":"https://x/universal.apk"},
             {"name":"Orpheon-2.5.0-ARMv7.apk","browser_download_url":"https://x/v7.apk"},
             {"name":"Orpheon-2.5.0-ARMv8.apk","browser_download_url":"https://x/v8.apk"}]}""")
-        // A 64-bit phone that also runs armeabi-v7a takes ARMv8, whatever the assets' order.
-        assertEquals("https://x/v8.apk", UpdateChecker.apkAsset(r, beta = false, abis = arm64, name = "Orpheon"))
-        assertEquals("https://x/v7.apk", UpdateChecker.apkAsset(r, beta = false, abis = listOf("armeabi-v7a", "armeabi"), name = "Orpheon"))
+        // The universal APK wins whenever the release ships one, whatever the phone's ABIs.
+        assertEquals("https://x/universal.apk", UpdateChecker.apkAsset(r, beta = false, abis = arm64, name = "Orpheon"))
+        assertEquals("https://x/universal.apk", UpdateChecker.apkAsset(r, beta = false, abis = listOf("armeabi-v7a", "armeabi"), name = "Orpheon"))
         // A stable release has no beta APK; an ABI the releases do not carry gets no link (the page opens).
         assertEquals("", UpdateChecker.apkAsset(r, beta = true, abis = arm64, name = "Orpheon"))
         assertEquals("", UpdateChecker.apkAsset(r, beta = false, abis = listOf("x86_64", "x86"), name = "Orpheon"))
