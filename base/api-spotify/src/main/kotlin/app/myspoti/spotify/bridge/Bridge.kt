@@ -143,6 +143,8 @@ class Bridge(private val host: BridgeHost, scope: CoroutineScope, val clock: () 
             "refused" -> _events.tryEmit("refused" to msg)
             // The page's EME probe (see player-bridge.js): whether Widevine works in this WebView.
             "drm" -> _events.tryEmit("drm" to msg)
+            // The page's own line about what it did (ads turned off, an ad skipped).
+            "log" -> log(field("line")?.contentOrNull ?: raw.take(200))
             "error" -> _ready.value = false
         }
     }

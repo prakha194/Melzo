@@ -115,6 +115,34 @@
   const kind = item => isAd(item) ? 'ad'
     : /^spotify:episode:/.test(item.uri) ? 'episode' : 'track';
 
+  /**
+   * Spotify's own ad machinery, turned off once per page: the audio ad manager and its in-stream
+   * api are disabled, and their `enable` is replaced so the page cannot arm them again. A Premium
+   * account has no ads to turn off (AccountPlan), so it is left alone.
+   */
+  let adsLatched = false;
+  const adsOff = () => {
+    if (window.__melzoKeepAds) return 'kept (premium)';
+    if (adsLatched) return 'already off';
+    if (!services) return 'not ready';
+    let audio = null;
+    try { audio = services.resolve('AdManagers').audio; } catch (e) { return 'unresolved'; }
+    if (!audio) return 'no ad manager';
+    const done = [];
+    for (const [label, mgr] of [['audio', audio], ['inStream', audio.inStreamApi]]) {
+      if (!mgr) continue;
+      try {
+        if (typeof mgr.disable === 'function') { mgr.disable(); done.push(label); }
+        if (typeof mgr.enable === 'function') {
+          Object.defineProperty(mgr, 'enable', { value: () => false, writable: true, configurable: true });
+        }
+        if ('enabled' in mgr) mgr.enabled = false;
+      } catch (e) { /* already off */ }
+    }
+    if (done.length) { adsLatched = true; return done.join(','); }
+    return 'nothing to disable';
+  };
+
   const track = item => item && {
     kind: kind(item),
     uri: item.uri,
@@ -151,8 +179,10 @@
 
   const mapQueue = q => q && {
     current: track(q.current),
-    queued: (q.queued || []).map(track),
-    nextUp: (q.nextUp || []).map(track),
+    // An ad is never a track the app can show or play: it is left out, so playback moves on.
+    queued: (q.queued || []).filter(i => !isAd(i)).map(track),
+    nextUp: (q.nextUp || []).filter(i => !isAd(i)).map(track),
+    droppedAds: (q.queued || []).filter(isAd).length + (q.nextUp || []).filter(isAd).length,
   };
 
   // --- serialization --------------------------------------------------------
@@ -348,6 +378,7 @@
 
     'player.state': () => mapState(need().player.getState()),
     'player.queue': () => mapQueue(need().player.getQueue()),
+    'ads.off': () => adsOff(),
     // {contextUri, trackUri?, trackUid?, index?, positionMs?}
     'player.play': a => {
       const skipTo = {};
@@ -616,8 +647,21 @@
   // --- events ---------------------------------------------------------------
 
   let lastState = '';
+  let skippingAd = false;
+  const skipAdIfPlaying = () => {
+    if (skippingAd || !services) return;
+    let playing = null;
+    try { playing = services.player.getQueue()?.current; } catch (e) { return; }
+    if (!playing || !isAd(playing)) return;
+    skippingAd = true;
+    post({ type: 'log', line: 'ads: one is playing, skipped' });
+    try { services.player.skipToNext({}); } catch (e) { /* the queue has nothing after it */ }
+    setTimeout(() => { skippingAd = false; }, 2000);
+  };
+
   const pushState = () => {
     if (!services) return;
+    skipAdIfPlaying();
     const state = mapState(services.player.getState());
     const json = JSON.stringify(state);
     if (json === lastState) return;
@@ -630,6 +674,11 @@
   };
 
   const attach = () => {
+    // Before anything plays: the page's ad machinery is disabled (once).
+    try {
+      const ads = adsOff();
+      post({ type: 'log', line: 'ads: ' + ads });
+    } catch (e) { /* no ad manager on this page */ }
     const events = services.player.getEvents();
     events.addListener('update', pushState);
     events.addListener('queue_update', pushQueue);
