@@ -110,13 +110,13 @@ a:hover { text-decoration: underline; }
 }
 
 /* ---------- hero ---------- */
-.hero { padding: 44px 0 34px; text-align: center; }
+.hero { padding: 14px 0 28px; text-align: center; }
 
 .hero-avatar {
   width: 62px;
   height: 62px;
   border-radius: 50%;
-  margin: -6px auto 8px;
+  margin: -10px auto 6px;
   object-fit: cover;
   border: 2px solid rgba(29, 185, 84, 0.55);
   box-shadow: 0 0 0 6px rgba(29, 185, 84, 0.09), var(--shadow);
@@ -436,8 +436,8 @@ details.faq p { color: var(--muted); margin: 10px 0 0; }
   .ext .pill-row { gap: 6px; margin-bottom: 10px !important; }
   .ext .pill { font-size: 0.66rem; padding: 3px 8px; }
   .ext .btn { padding: 8px 12px; font-size: 0.78rem; }
-  .hero { padding: 20px 0 18px; }
-  .hero-avatar { width: 54px; height: 54px; margin-bottom: 6px; box-shadow: 0 0 0 5px rgba(29, 185, 84, 0.09), var(--shadow); }
+  .hero { padding: 6px 0 16px; }
+  .hero-avatar { width: 54px; height: 54px; margin: -8px auto 4px; box-shadow: 0 0 0 5px rgba(29, 185, 84, 0.09), var(--shadow); }
   .eyebrow { margin-bottom: 10px; padding: 4px 10px; font-size: 0.62rem; }
   .hero h1 { margin-bottom: 8px; }
   .lead { margin-bottom: 18px; font-size: 1rem; }
