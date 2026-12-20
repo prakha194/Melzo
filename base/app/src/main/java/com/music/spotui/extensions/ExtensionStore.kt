@@ -95,7 +95,7 @@ object ExtensionStore {
             .find(json)?.groupValues?.get(1) ?: return catalog
         val size = Regex("\"size\"\\s*:\\s*(\\d+)").find(json)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
         return catalog.copy(extensions = catalog.extensions.map {
-            it.copy(version = tag, url = zip, size = size, sha256 = "")
+            it.copy(version = tag, url = zip, size = size, sha256 = "", repo = repo)
         })
     }
 

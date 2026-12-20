@@ -388,6 +388,12 @@ object LocalPlayer {
                 if (cheap && isActive && !com.music.spotui.data.DataSaver.active &&
                     com.music.spotui.data.AppStorage.cacheAllowedNow()) {
                     com.music.spotui.data.offline.ExtStreamCache.cacheAhead(Graph.app, uri) { isActive }
+                    // The song playing now as well: a repeat, a restart or a dead network then
+                    // plays it from the phone instead of asking the source again.
+                    p.currentMediaItem?.localConfiguration?.uri?.let { here ->
+                        if (here.scheme == com.music.spotui.extensions.ExtensionAudio.SCHEME)
+                            com.music.spotui.data.offline.ExtStreamCache.cacheAhead(Graph.app, here) { isActive }
+                    }
                     // The two after it too, in order: a skip lands on a song already here.
                     var aheadIndex = i + 1
                     var done = 0

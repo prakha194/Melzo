@@ -166,7 +166,7 @@ object SongPlayer {
         if (userPaused || routing) return
         val np = _nowPlaying.value
         if (np.uri.isBlank()) return
-        if (isPlaying() || bufferingState.value) { resumedTimes = 0; return }
+        if (isPlaying() || bufferingState.value) { resumedTimes = 0; reapplySpeed(); return }
         if (LocalPlayer.active.value) {
             val currentUri = LocalPlayer.current()?.uri
             if (currentUri == null || currentUri.toString().isBlank()) return
@@ -2415,6 +2415,14 @@ object SongPlayer {
     fun setSpeed(speed: Double) {
         _speed.value = speed
         command { api.player.setSpeed(speed) }
+        app.myspoti.host.android.Logbook.log("speed: ${speed}x asked")
+    }
+
+    /** The page resets the speed when it moves to another episode segment: it is put back. */
+    private fun reapplySpeed() {
+        val wanted = _speed.value
+        if (wanted == 1.0 || routing) return
+        command { api.player.setSpeed(wanted) }
     }
 
     private val _speed = mutableStateOf(1.0)
