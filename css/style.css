@@ -98,7 +98,7 @@ a:hover { text-decoration: underline; }
 
 .burger {
   display: none;
-  margin-left: 10px;
+  margin-left: 0;
   background: var(--card);
   border: 1px solid var(--line);
   color: var(--text);
@@ -926,7 +926,7 @@ section[id] { scroll-margin-top: 84px; }
 .nav-avatar {
   display: inline-flex;
   margin-left: auto;
-  margin-right: 0;
+  margin-right: 8px;
   border-radius: 50%;
   box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.75), 0 0 12px rgba(29, 185, 84, 0.35);
   line-height: 0;
