@@ -166,7 +166,7 @@ object SongPlayer {
         if (userPaused || routing) return
         val np = _nowPlaying.value
         if (np.uri.isBlank()) return
-        if (isPlaying() || bufferingState.value) { resumedTimes = 0; reapplySpeed(); return }
+        if (isPlaying() || bufferingState.value) { resumedTimes = 0; return }
         if (LocalPlayer.active.value) {
             val currentUri = LocalPlayer.current()?.uri
             if (currentUri == null || currentUri.toString().isBlank()) return

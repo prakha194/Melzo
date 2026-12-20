@@ -84,18 +84,23 @@ object ExtensionStore {
      */
     private fun newestRelease(indexUrl: String, catalog: Catalog): Catalog {
         val repo = OFFICIAL[indexUrl] ?: return catalog
-        val json = runCatching {
-            java.net.URL("https://api.github.com/repos/$repo/releases/latest")
-                .openConnection().let { it as java.net.HttpURLConnection }
-                .apply { connectTimeout = 8_000; readTimeout = 8_000; setRequestProperty("Accept", "application/vnd.github+json") }
-                .inputStream.bufferedReader().use { it.readText() }
+        // The release page redirects to the tag: read that instead of the API, which is rate
+        // limited (three repositories plus discovery used the anonymous quota up, and an official
+        // entry then showed the stale version from its index).
+        val tag = runCatching {
+            val c = java.net.URL("https://github.com/$repo/releases/latest")
+                .openConnection() as java.net.HttpURLConnection
+            c.instanceFollowRedirects = false
+            c.connectTimeout = 8_000
+            c.readTimeout = 8_000
+            c.requestMethod = "GET"
+            val location = c.getHeaderField("Location").orEmpty()
+            c.disconnect()
+            location.substringAfterLast("/tag/").ifBlank { null }?.removePrefix("v")
         }.getOrNull() ?: return catalog
-        val tag = Regex("\"tag_name\"\\s*:\\s*\"([^\"]+)\"").find(json)?.groupValues?.get(1)?.removePrefix("v") ?: return catalog
-        val zip = Regex("\"browser_download_url\"\\s*:\\s*\"([^\"]+extension\\.zip)\"")
-            .find(json)?.groupValues?.get(1) ?: return catalog
-        val size = Regex("\"size\"\\s*:\\s*(\\d+)").find(json)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+        val zip = "https://github.com/$repo/releases/download/v$tag/extension.zip"
         return catalog.copy(extensions = catalog.extensions.map {
-            it.copy(version = tag, url = zip, size = size, sha256 = "", repo = repo)
+            it.copy(version = tag, url = zip, sha256 = "", repo = repo)
         })
     }
 
