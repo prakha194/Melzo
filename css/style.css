@@ -110,13 +110,13 @@ a:hover { text-decoration: underline; }
 }
 
 /* ---------- hero ---------- */
-.hero { padding: 14px 0 28px; text-align: center; }
+.hero { padding: 44px 0 34px; text-align: center; }
 
 .hero-avatar {
   width: 62px;
   height: 62px;
   border-radius: 50%;
-  margin: -10px auto 6px;
+  margin: -6px auto 8px;
   object-fit: cover;
   border: 2px solid rgba(29, 185, 84, 0.55);
   box-shadow: 0 0 0 6px rgba(29, 185, 84, 0.09), var(--shadow);
@@ -436,8 +436,8 @@ details.faq p { color: var(--muted); margin: 10px 0 0; }
   .ext .pill-row { gap: 6px; margin-bottom: 10px !important; }
   .ext .pill { font-size: 0.66rem; padding: 3px 8px; }
   .ext .btn { padding: 8px 12px; font-size: 0.78rem; }
-  .hero { padding: 6px 0 16px; }
-  .hero-avatar { width: 54px; height: 54px; margin: -8px auto 4px; box-shadow: 0 0 0 5px rgba(29, 185, 84, 0.09), var(--shadow); }
+  .hero { padding: 20px 0 18px; }
+  .hero-avatar { width: 54px; height: 54px; margin-bottom: 6px; box-shadow: 0 0 0 5px rgba(29, 185, 84, 0.09), var(--shadow); }
   .eyebrow { margin-bottom: 10px; padding: 4px 10px; font-size: 0.62rem; }
   .hero h1 { margin-bottom: 8px; }
   .lead { margin-bottom: 18px; font-size: 1rem; }
@@ -920,4 +920,25 @@ section[id] { scroll-margin-top: 84px; }
 @media (max-width: 700px) {
   .ext-icons { gap: 6px; }
   .ext-icons img { width: 46px; height: 46px; border-radius: 11px; }
+}
+
+/* the maker's picture, in the header next to the menu */
+.nav-avatar {
+  display: inline-flex;
+  margin-left: auto;
+  margin-right: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.75), 0 0 12px rgba(29, 185, 84, 0.35);
+  line-height: 0;
+}
+.nav-avatar img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+@media (max-width: 980px) {
+  .nav-avatar { margin-right: 8px; }
+  .nav-avatar img { width: 36px; height: 36px; }
 }
