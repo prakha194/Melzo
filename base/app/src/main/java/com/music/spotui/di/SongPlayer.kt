@@ -1755,7 +1755,10 @@ object SongPlayer {
                 com.music.spotui.extensions.Extensions.hasAudioSource(), remote)) return false
         // Every song is asked to the sources, in the order the user set: a song Spotify played
         // once, or a source that missed it lately, does not skip the queue of sources.
-        val askAnyway = com.music.spotui.data.preferences.ConnectMirrorPref.on
+        // Two songs may play from Spotify before the sources are asked again: a long fallback is
+        // what made a session drift away from the extensions entirely.
+        val askAnyway = com.music.spotui.data.preferences.ConnectMirrorPref.on &&
+            spotifyPlayed.size < 2
         if (!askAnyway && (id in spotifyPlayed || com.music.spotui.extensions.Extensions.missedLately(id))) {
             spotifyFallbackId = id
             // Spotify plays this one too: the local queue goes on after it.
