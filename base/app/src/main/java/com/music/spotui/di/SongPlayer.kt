@@ -1753,7 +1753,10 @@ object SongPlayer {
         val remote = _activeDevice.value != null || routing || LocalPlayer.active.value
         if (!com.music.spotui.extensions.AudioRoute.backFromFallback(spotifyFallbackId, leftId, id,
                 com.music.spotui.extensions.Extensions.hasAudioSource(), remote)) return false
-        if (id in spotifyPlayed || com.music.spotui.extensions.Extensions.missedLately(id)) {
+        // Every song is asked to the sources, in the order the user set: a song Spotify played
+        // once, or a source that missed it lately, does not skip the queue of sources.
+        val askAnyway = com.music.spotui.data.preferences.ConnectMirrorPref.on
+        if (!askAnyway && (id in spotifyPlayed || com.music.spotui.extensions.Extensions.missedLately(id))) {
             spotifyFallbackId = id
             // Spotify plays this one too: the local queue goes on after it.
             fallbackRest = fallbackRest?.takeIf { it.first == leftId }?.let { (_, rest, n) ->
