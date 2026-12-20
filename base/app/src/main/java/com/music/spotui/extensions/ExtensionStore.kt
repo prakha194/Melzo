@@ -42,6 +42,7 @@ object ExtensionStore {
     val OFFICIAL = linkedMapOf(
         OFFICIAL_REPO to "prakha194/Melzo-Extension",
         "https://raw.githubusercontent.com/prakha194/Melzo-JioSaavn-Extension/main/index.json" to "prakha194/Melzo-JioSaavn-Extension",
+        "https://raw.githubusercontent.com/prakha194/melzo--upgrade/main/index.json" to "prakha194/melzo--upgrade",
     )
 
     /** One repository's index: [catalog] once read, [error] if it could not be. */
