@@ -137,11 +137,20 @@ class EngineSyncPage(
 
     /** The engine's own skip past the ad lands on another song: held meanwhile, the mirror's song sent after. */
     private fun adBreak() {
-        log("an ad was due: the engine passes it, the mirror's song is sent again after")
+        // The engine reports the same break again every second. Re-sending the song on each of
+        // them made Spotify serve the ad again: skip, resend, ad, skip. One hold per break.
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastAdAt < AD_DUPLICATE_MS) return
+        lastAdAt = now
+        log("an ad was due: the engine passes it, the mirror waits the break out")
         _ad.value = true
         adHold?.cancel()
         adHold = scope.launch { delay(AD_HOLD_MS); _ad.value = false }
     }
+
+    /** When the last ad break was handled: a repeat of it within [AD_DUPLICATE_MS] is the same one. */
+    private var lastAdAt = 0L
+    private val AD_DUPLICATE_MS = 45_000L
 
     private fun dropped() {
         if (restart?.isActive == true) return
@@ -221,7 +230,8 @@ class EngineSyncPage(
         /** A play is loaded within that, or the mirror's own drift check puts it right. */
         const val LOAD_WAIT_MS = 6_000L
         /** Commands held after an ad break while the engine moves on past it. */
-        const val AD_HOLD_MS = 3_000L
+        // A break lasts tens of seconds: the mirror stays held for its length, not three seconds.
+        const val AD_HOLD_MS = 35_000L
         /** Another device's takeover is in the cluster within that after the engine's own `state_clear`. */
         const val CLUSTER_WAIT_MS = 1_500L
         private val RESTART_MS = longArrayOf(2_000, 5_000, 15_000, 60_000)
