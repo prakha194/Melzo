@@ -47,7 +47,6 @@
       var d = new Date(rel.published_at);
       date.textContent = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
     }
-    if (meta) meta.textContent = "The latest release, exactly as it was published.";
     body.innerHTML = render(rel.body || "No notes for this release.");
     if (dl) {
       var apks = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); });
