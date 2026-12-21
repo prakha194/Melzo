@@ -140,7 +140,8 @@ class EngineSyncPage(
         // The engine reports the same break again every second. Re-sending the song on each of
         // them made Spotify serve the ad again: skip, resend, ad, skip. One hold per break.
         val now = kotlin.time.TimeSource.Monotonic.markNow()
-        if (lastAd != null && (now - lastAd!!) < AD_DUPLICATE) return
+        val previous = lastAd
+        if (previous != null && previous.elapsedNow() < AD_DUPLICATE) return
         lastAd = now
         log("an ad was due: the engine passes it, the mirror waits the break out")
         _ad.value = true
