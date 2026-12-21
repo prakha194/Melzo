@@ -139,18 +139,18 @@ class EngineSyncPage(
     private fun adBreak() {
         // The engine reports the same break again every second. Re-sending the song on each of
         // them made Spotify serve the ad again: skip, resend, ad, skip. One hold per break.
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (now - lastAdAt < AD_DUPLICATE_MS) return
-        lastAdAt = now
+        val now = kotlin.time.TimeSource.Monotonic.markNow()
+        if (lastAd != null && (now - lastAd!!) < AD_DUPLICATE) return
+        lastAd = now
         log("an ad was due: the engine passes it, the mirror waits the break out")
         _ad.value = true
         adHold?.cancel()
         adHold = scope.launch { delay(AD_HOLD_MS); _ad.value = false }
     }
 
-    /** When the last ad break was handled: a repeat of it within [AD_DUPLICATE_MS] is the same one. */
-    private var lastAdAt = 0L
-    private val AD_DUPLICATE_MS = 45_000L
+    /** When the last ad break was handled: a repeat of it within [AD_DUPLICATE] is the same one. */
+    private var lastAd: kotlin.time.TimeMark? = null
+    private val AD_DUPLICATE = kotlin.time.Duration.parse("45s")
 
     private fun dropped() {
         if (restart?.isActive == true) return
